@@ -221,3 +221,16 @@ __marimo__/
 
 # Streamlit
 .streamlit/secrets.toml
+
+# Farm Business Sim
+# Run logs and saved worlds are run output, not source.
+runs/*.jsonl
+saves/
+*.save.json
+
+# Screenshots from F12 in the admin window
+screenshots/
+
+# Local overrides of the config and the API keys
+config.local.py
+keys.local.json

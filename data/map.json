@@ -1,0 +1,29 @@
+{
+  "_readme": "The map layout as data, never in code, so zones can be moved without editing logic. Grid is 48 by 32 tiles. 'tiles' is one string per row, one character per tile, decoded by 'legend'. 'zones' places each named zone as a rectangle the farmer walks to. Filled in at milestone 2.",
+  "width": 48,
+  "height": 32,
+  "legend": {
+    ".": "grass",
+    "#": "path",
+    "s": "soil_empty",
+    "~": "water",
+    "f": "fence",
+    "=": "road"
+  },
+  "tiles": [],
+  "zones": {
+    "paddies": {"plots": 12, "unlocked_at_start": 6, "rect": null},
+    "broiler_house": {"rect": null},
+    "hen_coop": {"rect": null},
+    "goat_shed": {"rect": null, "locked": true},
+    "cow_shed": {"rect": null, "locked": true},
+    "silo": {"rect": null},
+    "barn": {"rect": null},
+    "cold_room": {"rect": null, "locked": true},
+    "bakery": {"rect": null, "locked": true},
+    "dairy": {"rect": null, "locked": true},
+    "vehicle_shed": {"rect": null},
+    "market": {"rect": null, "reached_by": "road"},
+    "bank": {"rect": null, "reached_by": "road"}
+  }
+}

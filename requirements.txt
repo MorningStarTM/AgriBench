@@ -1,0 +1,13 @@
+# Python 3.11 or newer.
+# The engine needs nothing but the standard library, so it runs fast
+# without a window. Keep it that way.
+
+# Admin window
+pygame>=2.5
+
+# Server
+fastapi>=0.110
+uvicorn>=0.29
+
+# Tests
+pytest>=8.0
