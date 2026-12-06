@@ -1,7 +1,7 @@
 """
-Owns: the pygame admin window package.
+Owns: the pygame window. Nothing in here is imported by the engine.
 
-The only place pygame is imported. This package is a viewer: it reads state
-and draws it. It changes state only through admin calls on the server, and
-only for loan decisions and clock settings.
+The window is a viewer. It reads world state and draws it. The only thing
+it ever changes is the clock, through the admin controls, which is what the
+specification allows the owner to do.
 """
