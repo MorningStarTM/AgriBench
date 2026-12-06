@@ -1,13 +1,19 @@
-# Python 3.11 or newer.
+# Python 3.8 or newer. The whole suite runs on 3.8.
+#
 # The engine needs nothing but the standard library, so it runs fast
 # without a window. Keep it that way.
+#
+# So do the server and the MCP bridge. FastAPI and uvicorn were listed
+# here once and never imported: routing is a plain function of method,
+# path and body (see DECISIONS 22), and MCP is JSON-RPC with a fixed set
+# of method names, which the standard library already does. The official
+# MCP SDK is not here either, and needs 3.10, which this does not.
 
 # Admin window
 pygame>=2.5
 
-# Server
-fastapi>=0.110
-uvicorn>=0.29
+# Generating sprites and buildings in tools/
+pillow>=9.0
 
 # Tests
 pytest>=8.0

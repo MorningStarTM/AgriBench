@@ -225,6 +225,8 @@ __marimo__/
 # Farm Business Sim
 # Run logs and saved worlds are run output, not source.
 runs/*.jsonl
+runs/*.json
+runs/*.png
 saves/
 *.save.json
 
@@ -234,3 +236,6 @@ screenshots/
 # Local overrides of the config and the API keys
 config.local.py
 keys.local.json
+
+# Tests
+tests/
