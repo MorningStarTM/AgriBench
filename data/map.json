@@ -1,29 +1,264 @@
 {
-  "_readme": "The map layout as data, never in code, so zones can be moved without editing logic. Grid is 48 by 32 tiles. 'tiles' is one string per row, one character per tile, decoded by 'legend'. 'zones' places each named zone as a rectangle the farmer walks to. Filled in at milestone 2.",
-  "width": 48,
-  "height": 32,
+  "_readme": "Written by tools/make_map.py. The map layout as data, never in code, so zones can be moved without editing logic. 'tiles' is one string per row, one character per tile, decoded by 'legend'. 'walkable' lists the terrain the farmer may stand on. 'plot_rects' places paddy plots 1 to 12 in order, as [x, y, w, h]. Building rects are the size of the artwork, so the window never squashes one to fit.",
+  "width": 52,
+  "height": 46,
+  "start": [
+    26,
+    14
+  ],
   "legend": {
-    ".": "grass",
     "#": "path",
-    "s": "soil_empty",
-    "~": "water",
+    ".": "grass",
+    "=": "road",
+    "b": "building",
     "f": "fence",
-    "=": "road"
+    "r": "bush",
+    "s": "soil_empty",
+    "t": "tree",
+    "~": "water"
   },
-  "tiles": [],
+  "walkable": [
+    "grass",
+    "path",
+    "soil_empty",
+    "road"
+  ],
+  "tiles": [
+    "====================================================",
+    "====================================================",
+    "tt................................................tt",
+    "tt################################################tt",
+    "tt#........................bbbbbbb...............#tt",
+    "tt#...r.......t..t.........bbbbbbb.....t.rt...t..#tt",
+    "tt#......rr..r...t...bbbb..bbbbbbb..r...r......r.#tt",
+    "tt#..................bbbb..bbbbbbb....r...tt...t.#tt",
+    "tt#..................bbbb..bbbbbbb...r..r.t...t..#tt",
+    "tt#.......bbbbb.bbbb.bbbb..bbbbbbb...rr..rt......#tt",
+    "tt#.r.....bbbbb.bbbb.bbbb..bbbbbbb....t....t.....#tt",
+    "tt#.r.r...bbbbb.bbbb.bbbb..bbbbbbb.......t.......#tt",
+    "tt#.rt.t..bbbbb.bbbb.bbbb..bbbbbbb......r..t.....#tt",
+    "tt#.......bbbbb.bbbb.bbbb..bbbbbbb...............#tt",
+    "tt################################################tt",
+    "tt################################################tt",
+    "tt#.bbbbbbb......................................#tt",
+    "tt#.bbbbbbb...rtr.....rr.....r.tt.r..r.r.........#tt",
+    "tt#.bbbbbbb.......rtttrr......................r..#tt",
+    "tt#.bbbbbbb....................................r.#tt",
+    "tt#.bbbbbbb......................bbbbb...........#tt",
+    "tt#.bbbbbbb..bbbb.bbbb.bbbb.bbbb.bbbbb.bbbbb.....#tt",
+    "tt#.bbbbbbb..bbbb.bbbb.bbbb.bbbb.bbbbb.bbbbb.....#tt",
+    "tt#.bbbbbbb..bbbb.bbbb.bbbb.bbbb.bbbbb.bbbbb..r..#tt",
+    "tt#.bbbbbbb..bbbb.bbbb.bbbb.bbbb.bbbbb.bbbbb...r.#tt",
+    "tt#.bbbbbbb..bbbb.bbbb.bbbb.bbbb.bbbbb.bbbbb.....#tt",
+    "tt################################################tt",
+    "tt################################################tt",
+    "tt#ffffffffffffff..fffffffffffffffff.............#tt",
+    "tt#f...............................f.....~~~~....#tt",
+    "tt#f.sss..sss..sss..sss..sss..sss..f...~~~~~~~...#tt",
+    "tt#f.sss..sss..sss..sss..sss..sss..f..~~~~~~~~~..#tt",
+    "tt#f.sss..sss..sss..sss..sss..sss..f..~~~~~~~~~~.#tt",
+    "tt#f...............................f..~~~~~~~~~~.#tt",
+    "tt#f.sss..sss..sss..sss..sss..sss..f..~~~~~~~~~~.#tt",
+    "tt#f.sss..sss..sss..sss..sss..sss..f..~~~~~~~~~..#tt",
+    "tt#f.sss..sss..sss..sss..sss..sss..f...~~~~~~~...#tt",
+    "tt#f...............................f.....~~~~....#tt",
+    "tt#fffffffffffffffffffffffffffffffff..t........t.#tt",
+    "tt#....................................t.r..rt...#tt",
+    "tt#..............................................#tt",
+    "tt################################################tt",
+    "tt................................................tt",
+    "tt.r.....r....t..tt.r.......r............r.r......tt",
+    "tttttttttttttttttttttttttttttttttttttttttttttttttttt",
+    "tttttttttttttttttttttttttttttttttttttttttttttttttttt"
+  ],
+  "plot_rects": [
+    [
+      5,
+      30,
+      3,
+      3
+    ],
+    [
+      10,
+      30,
+      3,
+      3
+    ],
+    [
+      15,
+      30,
+      3,
+      3
+    ],
+    [
+      20,
+      30,
+      3,
+      3
+    ],
+    [
+      25,
+      30,
+      3,
+      3
+    ],
+    [
+      30,
+      30,
+      3,
+      3
+    ],
+    [
+      5,
+      34,
+      3,
+      3
+    ],
+    [
+      10,
+      34,
+      3,
+      3
+    ],
+    [
+      15,
+      34,
+      3,
+      3
+    ],
+    [
+      20,
+      34,
+      3,
+      3
+    ],
+    [
+      25,
+      34,
+      3,
+      3
+    ],
+    [
+      30,
+      34,
+      3,
+      3
+    ]
+  ],
   "zones": {
-    "paddies": {"plots": 12, "unlocked_at_start": 6, "rect": null},
-    "broiler_house": {"rect": null},
-    "hen_coop": {"rect": null},
-    "goat_shed": {"rect": null, "locked": true},
-    "cow_shed": {"rect": null, "locked": true},
-    "silo": {"rect": null},
-    "barn": {"rect": null},
-    "cold_room": {"rect": null, "locked": true},
-    "bakery": {"rect": null, "locked": true},
-    "dairy": {"rect": null, "locked": true},
-    "vehicle_shed": {"rect": null},
-    "market": {"rect": null, "reached_by": "road"},
-    "bank": {"rect": null, "reached_by": "road"}
+    "bank": {
+      "rect": [
+        10,
+        9,
+        5,
+        5
+      ],
+      "reached_by": "road"
+    },
+    "vehicle_shed": {
+      "rect": [
+        16,
+        9,
+        4,
+        5
+      ]
+    },
+    "silo": {
+      "rect": [
+        21,
+        6,
+        4,
+        8
+      ]
+    },
+    "barn": {
+      "rect": [
+        27,
+        4,
+        7,
+        10
+      ]
+    },
+    "cow_shed": {
+      "rect": [
+        4,
+        16,
+        7,
+        10
+      ],
+      "locked": true
+    },
+    "hen_coop": {
+      "rect": [
+        13,
+        21,
+        4,
+        5
+      ]
+    },
+    "goat_shed": {
+      "rect": [
+        18,
+        21,
+        4,
+        5
+      ],
+      "locked": true
+    },
+    "broiler_house": {
+      "rect": [
+        23,
+        21,
+        4,
+        5
+      ]
+    },
+    "cold_room": {
+      "rect": [
+        28,
+        21,
+        4,
+        5
+      ],
+      "locked": true
+    },
+    "bakery": {
+      "rect": [
+        33,
+        20,
+        5,
+        6
+      ],
+      "locked": true
+    },
+    "dairy": {
+      "rect": [
+        39,
+        21,
+        5,
+        5
+      ],
+      "locked": true
+    },
+    "market_gate": {
+      "rect": [
+        16,
+        0,
+        4,
+        2
+      ],
+      "reached_by": "road",
+      "off_map": true
+    },
+    "paddies": {
+      "rect": [
+        5,
+        30,
+        28,
+        7
+      ],
+      "plots": 12,
+      "unlocked_at_start": 6
+    }
   }
 }
