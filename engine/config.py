@@ -37,8 +37,8 @@ DEFAULTS = {
 
     # ----------------------------------------------------------------- map
     "map": {
-        "width": 48,                   # tiles
-        "height": 32,                  # tiles
+        "width": 52,                   # tiles
+        "height": 46,                  # tiles
         "tile_size": 16,               # pixels per tile in the sprite pack
         "scale": 3,                    # drawn at this many times tile_size
         "layout_file": "data/map.json",
@@ -52,6 +52,11 @@ DEFAULTS = {
         "harvest_ticks_per_plot": 2,
         "load_ticks": 2,               # loading inputs into a processing building
         "unload_ticks": 1,             # per store or take action
+        "feed_ticks": 2,               # refilling a feeder
+        "clean_ticks": 4,              # mucking a pen out
+        "vaccinate_ticks": 3,          # per pen, whatever its size
+        "collect_ticks": 2,            # eggs or milk out of a pen
+        "batch_ticks": 3,              # starting or selling a broiler batch
     },
 
     # --------------------------------------------------------------- crops
@@ -62,7 +67,7 @@ DEFAULTS = {
         "wheat": {
             "growth_days": 1,
             "seed_cost": 2,            # per plot
-            "yield_per_plot": 6,
+            "yield_per_plot": 8,       # balanced in milestone 10, see DECISIONS 20
             "growth_stages": 3,        # seed, sprout, young, then ripe
             "is_feed": True,           # also animal feed and a bakery input
         },
@@ -86,7 +91,7 @@ DEFAULTS = {
     "plots": {
         "total": 12,
         "unlocked_at_start": 6,
-        "overripe_grace_days": 2,      # a ready crop waits this long unharmed
+        "overripe_grace_days": 4,      # 2 real hours at the default pace
         "overripe_loss_per_day": 0.25, # then loses this share of yield per extra day
         "first_extra_cost": 80,        # price of plot number 7
         "cost_increment": 40,          # each further plot costs this much more
@@ -104,6 +109,8 @@ DEFAULTS = {
             "base_death_risk": 0.0085, # per bird per day, about 5 percent a batch
             "lifespan_days": 6,
             "owned_at_start": 0,       # the pen is given, empty
+            "pen_built_at_start": True,
+            "pen_build_cost": {},      # already standing
             "batched": True,
         },
         "hen": {
@@ -116,6 +123,8 @@ DEFAULTS = {
             "base_death_risk": 0.001,
             "lifespan_days": 400,
             "owned_at_start": 4,
+            "pen_built_at_start": True,
+            "pen_build_cost": {},
             "batched": False,
         },
         "goat": {
@@ -128,6 +137,8 @@ DEFAULTS = {
             "base_death_risk": 0.0005,
             "lifespan_days": 1200,
             "owned_at_start": 0,       # shed must be bought first
+            "pen_built_at_start": False,
+            "pen_build_cost": {"coins": 400, "plank": 20, "brick": 10},
             "batched": False,
         },
         "cow": {
@@ -140,6 +151,8 @@ DEFAULTS = {
             "base_death_risk": 0.0003,
             "lifespan_days": 2000,
             "owned_at_start": 0,
+            "pen_built_at_start": False,
+            "pen_build_cost": {"coins": 800, "plank": 40, "brick": 20},
             "batched": False,
         },
     },
@@ -162,7 +175,16 @@ DEFAULTS = {
 
     # ---------------------------------------------------------------- feed
     "feed": {
-        "feeder_days": 2,                # a full feeder lasts this long
+        # A trough is how long the farmer can leave the animals. The pen
+        # starts on the first tier and the others are bought, per pen, so
+        # going away is something the farm pays for rather than something
+        # the clock hands out. One real hour per 2 days at the default
+        # pace, so tier 3 is a six hour absence.
+        "troughs": [
+            {"days": 2,  "cost": 0},        # what every pen starts with
+            {"days": 6,  "cost": 120},
+            {"days": 12, "cost": 400},
+        ],
         "cleanliness_start": 100,
         "cleanliness_loss_per_day": 8,
         "vaccine_cost_per_animal": 0.3,
@@ -260,7 +282,7 @@ DEFAULTS = {
             "corn": 20,
             "pumpkin": 20,
             "egg": 4,
-            "milk": 2,
+            "milk": 4,                 # 2 real hours, 6 in the cold room
             "bread": 4,
             "butter": 10,
             "cheese": 30,
@@ -282,11 +304,28 @@ DEFAULTS = {
         },
     },
 
+    # ------------------------------------------------------------- dispatch
+    # The market is off the map, down the road. The vehicle drives there
+    # and back on its own while the farmer keeps working, so selling costs
+    # vehicle time rather than farmer time. market_distance divided by the
+    # vehicle's speed is one leg of the trip, in ticks.
+    "dispatch": {
+        "market_distance": 40,          # tiles from the farm gate to the market
+        "min_leg_ticks": 2,             # even a truck does not teleport
+        "trip_fee": 0,                  # fuel per trip, on top of daily running cost
+        # Goods wait at the shed for the next trip rather than being
+        # refused, as a multiple of what the vehicle holds. Without this
+        # a sale worked or failed on where in the round trip the farmer
+        # happened to arrive, which punished whoever produced most.
+        "bay_multiple": 4,
+        "auto_repeat": True,            # a full bay sends the vehicle out again
+    },
+
     # -------------------------------------------------------------- market
     # price = base * drift * pressure. There are no random shock events.
     "market": {
         "sell_base_price": {            # what the market buys from the farm
-            "wheat": 3,
+            "wheat": 3.5,               # balanced in milestone 10, see DECISIONS 20
             "corn": 7,
             "pumpkin": 12,
             "egg": 3,
@@ -318,8 +357,8 @@ DEFAULTS = {
         },
         "pressure": {                   # selling a lot at once pushes the price down
             "start": 1.0,
-            "per_unit": 0.995,          # each unit sold multiplies pressure by this
-            "daily_recovery": 0.3,      # recovers this share of the gap back to 1
+            "per_unit": 0.997,          # each unit sold multiplies pressure by this
+            "daily_recovery": 0.6,      # recovers this share of the gap back to 1
         },
         "history_days": 30,
     },
@@ -395,11 +434,34 @@ DEFAULTS = {
         "max_actions_per_visit": 0,     # 0 means no limit
     },
 
+    # -------------------------------------------------------------- server
+    # The agent key and the admin key are different, so the agent can
+    # never call an admin route and approve its own loan.
+    "server": {
+        "host": "127.0.0.1",
+        "port": 8731,
+        "agent_key": "agent-key",
+        "admin_key": "admin-key",
+        "clock_mode": "real",           # "real" follows the wall clock, "virtual" waits for /advance
+        "pause_on_stop": True,          # a stopped server does not lose ticks
+        "state_file": "runs/server_state.json",
+        "autosave_every_ticks": 240,    # one game day
+        "tick_batch_limit": 2400,       # most ticks one real time step may add
+    },
+
     # ------------------------------------------------------------------ ui
     "ui": {
         "fps": 60,                      # the window redraws at this rate however fast the sim runs
         "max_animal_sprites_per_pen": 20,  # then a count badge instead
         "manifest_file": "assets/manifest.json",
+        # The window's size. Leave width and height at 0 to fit whatever
+        # screen it opens on, less the margin, which leaves room for the
+        # taskbar and the title bar. Set both to open at a fixed size.
+        "window_width": 0,
+        "window_height": 0,
+        "window_margin": 90,            # pixels kept clear of the screen edge
+        "fullscreen": False,            # F11 toggles this while running
+        "resizable": True,
     },
 }
 

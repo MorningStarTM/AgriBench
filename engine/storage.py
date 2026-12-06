@@ -43,6 +43,65 @@ class Stack(object):
         return "<Stack %s x%s day %d>" % (self.item, self.qty, self.created_day)
 
 
+def shelf_life(cfg, item, multiplier=1):
+    """
+    Shelf life in days for one item, or None if it never spoils.
+
+    Shared, because goods wait in four places: a storage building, the
+    farmer's cart, the loading bay at the shed and the pen they were
+    produced in. A rule only one of them obeyed would not be a rule, it
+    would be an instruction to leave the eggs in the coop.
+    """
+    if item in cfg["spoilage"]["never_spoils"]:
+        return None
+    base = cfg["spoilage"]["shelf_life_days"].get(item)
+    if base is None:
+        return None
+    return base * multiplier
+
+
+def spoil_stacks(stacks, cfg, today, multiplier=1):
+    """
+    Destroy the stacks that have reached their shelf life, in place.
+
+    Returns {item: quantity lost}. Runs at the start of a day, so a stack
+    laid down on day 1 with a 4 day life is gone at the start of day 5.
+    """
+    lost = {}
+    for stack in list(stacks):
+        life = shelf_life(cfg, stack.item, multiplier)
+        if life is None:
+            continue
+        if stack.age_days(today) >= life:
+            lost[stack.item] = lost.get(stack.item, 0) + stack.qty
+            stacks.remove(stack)
+    return lost
+
+
+def take_from_stacks(stacks, item, qty):
+    """
+    Take this many of an item, oldest first. Returns (taken, oldest_day).
+
+    Oldest first everywhere, so goods cannot be made younger by moving
+    them, and the day that comes back is the one the destination must
+    carry on ageing from.
+    """
+    wanted = int(qty)
+    oldest = None
+    for stack in sorted([s for s in stacks if s.item == item],
+                        key=lambda s: s.created_day):
+        if wanted <= 0:
+            break
+        take = min(wanted, stack.qty)
+        stack.qty -= take
+        wanted -= take
+        if oldest is None:
+            oldest = stack.created_day
+        if stack.qty == 0:
+            stacks.remove(stack)
+    return (int(qty) - wanted, oldest)
+
+
 class StorageBuilding(object):
     """One storage building at one upgrade tier."""
 
@@ -124,6 +183,11 @@ class StorageBuilding(object):
         self.stacks.append(Stack(item, qty, day))
         return (True, "")
 
+    def oldest_day(self, item):
+        """The day the oldest stack of this item entered storage, or None."""
+        days = [s.created_day for s in self.stacks if s.item == item]
+        return min(days) if days else None
+
     def take(self, item, qty):
         """
         Take goods out, oldest stack first.
@@ -155,12 +219,7 @@ class StorageBuilding(object):
 
     def shelf_life(self, item, cfg):
         """Shelf life in days for an item here, or None if it never spoils."""
-        if item in cfg["spoilage"]["never_spoils"]:
-            return None
-        base = cfg["spoilage"]["shelf_life_days"].get(item)
-        if base is None:
-            return None
-        return base * self.shelf_life_multiplier
+        return shelf_life(cfg, item, self.shelf_life_multiplier)
 
     def spoil(self, cfg, today):
         """
@@ -168,15 +227,7 @@ class StorageBuilding(object):
 
         Runs at the start of a day. Returns {item: quantity lost}.
         """
-        lost = {}
-        for stack in list(self.stacks):
-            life = self.shelf_life(stack.item, cfg)
-            if life is None:
-                continue
-            if stack.age_days(today) >= life:
-                lost[stack.item] = lost.get(stack.item, 0) + stack.qty
-                self.stacks.remove(stack)
-        return lost
+        return spoil_stacks(self.stacks, cfg, today, self.shelf_life_multiplier)
 
     def observe(self):
         return {
@@ -238,6 +289,16 @@ class Storage(object):
             ))
         day = self.clock.day_of_run if day is None else day
         return self.buildings[name].store(item, qty, day)
+
+    def oldest_day(self, name, item):
+        """
+        How old the oldest of this item in that building is.
+
+        Taking goods out and putting them back must not make them younger,
+        so the caller carries this day with them and stores them under it.
+        """
+        building = self.buildings.get(name)
+        return building.oldest_day(item) if building else None
 
     def take(self, name, item, qty):
         if name not in self.buildings:

@@ -118,10 +118,15 @@ class Plot(object):
     # ------------------------------------------------------------- reading
 
     def observe(self):
-        out = {"id": self.id, "state": self.state}
+        out = {
+            "id": self.id,
+            "state": self.state,
+            "unlocked": self.unlocked,
+            "crop": self.crop,
+            "stage": self.growth_stage(),
+        }
         if self.crop is not None:
             out.update({
-                "crop": self.crop,
                 "percent": self.growth_percent(),
                 "ready_in_ticks": self.ready_in_ticks(),
             })
@@ -210,4 +215,11 @@ class Plots(object):
         return sum(1 for p in self.plots if p.state == EMPTY)
 
     def observe(self):
-        return [p.observe() for p in self.plots if p.unlocked]
+        """
+        Every plot, locked ones included.
+
+        The window draws the locked squares too, and the agent is better
+        told that plot 9 exists and is locked than left to infer it from a
+        gap in the numbering.
+        """
+        return [p.observe() for p in self.plots]

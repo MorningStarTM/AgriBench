@@ -16,6 +16,7 @@ class Clock:
     def __init__(self, cfg):
         time_cfg = cfg["time"]
         self.ticks_per_day = time_cfg["ticks_per_day"]
+        self.seconds_per_tick = float(time_cfg["seconds_per_tick"])
         self.days_per_month = time_cfg["days_per_month"]
         self.months_per_year = time_cfg["months_per_year"]
         self.month_names = list(time_cfg["month_names"])
@@ -121,6 +122,13 @@ class Clock:
             "month": self.month,
             "year": self.year,
             "ticks_left_in_day": self.ticks_left_in_day,
+            # What a game day is worth in real time. The agent needs this
+            # to judge whether it can afford to be away: everything else
+            # the engine reports is in days, and days mean nothing to
+            # something deciding when to come back.
+            "real_minutes_a_day": round(
+                self.ticks_per_day * self.seconds_per_tick / 60.0, 2),
+            "seconds_per_tick": self.seconds_per_tick,
         }
 
     def __repr__(self):
