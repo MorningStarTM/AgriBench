@@ -1,76 +1,1022 @@
 {
-  "_readme": "Maps sprite names to files under assets/. An empty value means not mapped yet: the UI draws a labelled coloured box instead, so the game still runs. Paths are relative to the assets folder.",
-  "grass": "",
-  "path": "",
-  "soil_empty": "",
-  "soil_wet": "",
-  "water": "",
-  "fence": "",
-  "road": "",
-  "wheat_stage1": "",
-  "wheat_stage2": "",
-  "wheat_stage3": "",
-  "wheat_ripe": "",
-  "wheat_overripe": "",
-  "corn_stage1": "",
-  "corn_stage2": "",
-  "corn_stage3": "",
-  "corn_ripe": "",
-  "corn_overripe": "",
-  "pumpkin_stage1": "",
-  "pumpkin_stage2": "",
-  "pumpkin_stage3": "",
-  "pumpkin_ripe": "",
-  "pumpkin_overripe": "",
-  "broiler_chick_idle": "",
-  "broiler_chick_walk": "",
-  "broiler_idle": "",
-  "broiler_walk": "",
-  "hen_idle": "",
-  "hen_walk": "",
-  "goat_idle": "",
-  "goat_walk": "",
-  "cow_idle": "",
-  "cow_walk": "",
-  "farmer_down_idle": "",
-  "farmer_down_walk": "",
-  "farmer_down_carrying": "",
-  "farmer_up_idle": "",
-  "farmer_up_walk": "",
-  "farmer_up_carrying": "",
-  "farmer_left_idle": "",
-  "farmer_left_walk": "",
-  "farmer_left_carrying": "",
-  "farmer_right_idle": "",
-  "farmer_right_walk": "",
-  "farmer_right_carrying": "",
-  "broiler_house": "",
-  "hen_coop": "",
-  "goat_shed": "",
-  "cow_shed": "",
-  "silo": "",
-  "barn": "",
-  "cold_room": "",
-  "bakery": "",
-  "dairy": "",
-  "market": "",
-  "bank": "",
-  "vehicle_shed": "",
-  "hand_cart": "",
-  "bicycle_cart": "",
-  "tuk_tuk": "",
-  "small_truck": "",
-  "item_wheat": "",
-  "item_corn": "",
-  "item_pumpkin": "",
-  "item_egg": "",
-  "item_milk": "",
-  "item_bread": "",
-  "item_butter": "",
-  "item_cheese": "",
-  "item_feed": "",
-  "item_plank": "",
-  "item_brick": "",
-  "item_coin": "",
-  "item_warning": ""
+  "_readme": "Maps sprite names to a sheet and a pixel region. 'anchor' bottom means the sprite's bottom centre sits on its tile, which is what keeps tall buildings and characters standing in the right place. 'frames' means the region is the first of N frames laid out horizontally. Paths are relative to the assets folder. A name with no entry falls back to a labelled box.",
+  "tile_size": 16,
+  "sheets": {
+    "dualr_vehicles": "fullsheet.png",
+    "gen_bakery": "generated/bakery.png",
+    "gen_broiler_house": "generated/broiler_house.png",
+    "gen_cheese": "generated/cheese.png",
+    "gen_cold_room": "generated/cold_room.png",
+    "gen_corn_overripe": "generated/corn_overripe.png",
+    "gen_dairy": "generated/dairy.png",
+    "gen_goat_shed": "generated/goat_shed.png",
+    "gen_pumpkin_overripe": "generated/pumpkin_overripe.png",
+    "gen_soil": "generated/soil_tilled.png",
+    "gen_warning": "generated/warning.png",
+    "gen_wheat_overripe": "generated/wheat_overripe.png",
+    "icon_brick": "100 assorted items - yapilol.itch.io/16x16/rock.png",
+    "icon_butter": "100 assorted items - yapilol.itch.io/16x16/butter.png",
+    "icon_clay": "100 assorted items - yapilol.itch.io/16x16/clay.png",
+    "icon_egg": "100 assorted items - yapilol.itch.io/16x16/egg.png",
+    "icon_feed": "100 assorted items - yapilol.itch.io/16x16/oats.png",
+    "icon_flour": "100 assorted items - yapilol.itch.io/16x16/flour.png",
+    "icon_item_corn": "100 assorted items - yapilol.itch.io/16x16/corn.png",
+    "icon_item_wheat": "100 assorted items - yapilol.itch.io/16x16/wheat.png",
+    "icon_milk": "100 assorted items - yapilol.itch.io/16x16/milk.png",
+    "icon_plank": "100 assorted items - yapilol.itch.io/16x16/wood.png",
+    "vehicle_bicycle_cart": "generated/vehicle_bicycle_cart.png",
+    "vehicle_hand_cart": "generated/vehicle_hand_cart.png",
+    "vehicle_small_truck": "generated/vehicle_small_truck.png",
+    "vehicle_tuk_tuk": "generated/vehicle_tuk_tuk.png",
+    "vr_buildings": "vectoraith_tileset_farming_sim_essentials/Original/16x16/Tilesets (Compact)/vectoraith_tileset_farmingsims_buildings.png",
+    "vr_chick": "vectoraith_tileset_farming_sim_essentials/Original/16x16/Sprites/$chicken_chick.png",
+    "vr_cow": "vectoraith_tileset_farming_sim_essentials/Original/16x16/Sprites/$cow_holstein.png",
+    "vr_crops": "vectoraith_tileset_farming_sim_essentials/Original/16x16/Tilesets (Compact)/vectoraith_tileset_farmingsims_crops.png",
+    "vr_details": "vectoraith_tileset_farming_sim_essentials/Original/16x16/Tilesets (Compact)/vectoraith_tileset_farmingsims_details.png",
+    "vr_farmer": "vectoraith_tileset_farming_sim_essentials/Original/16x16/Sprites/$farmer.png",
+    "vr_goat": "vectoraith_tileset_farming_sim_essentials/Original/16x16/Sprites/$goat.png",
+    "vr_hen": "vectoraith_tileset_farming_sim_essentials/Original/16x16/Sprites/$chicken_hen.png",
+    "vr_terrain": "vectoraith_tileset_farming_sim_essentials/Original/16x16/Tilesets (Compact)/vectoraith_tileset_farmingsims_terrain_summer_expanded.png",
+    "vr_terrain_fall": "vectoraith_tileset_farming_sim_essentials/Original/16x16/Tilesets (Compact)/vectoraith_tileset_farmingsims_terrain_fall_expanded.png",
+    "vr_terrain_winter": "vectoraith_tileset_farming_sim_essentials/Original/16x16/Tilesets (Compact)/vectoraith_tileset_farmingsims_terrain_winter_expanded.png"
+  },
+  "sprites": {
+    "bakery": {
+      "sheet": "gen_bakery",
+      "x": 0,
+      "y": 0,
+      "w": 80,
+      "h": 96,
+      "anchor": "bottom",
+      "note": "recoloured from the pack's farmhouse by tools/make_buildings.py"
+    },
+    "bank": {
+      "sheet": "vr_buildings",
+      "x": 128,
+      "y": 176,
+      "w": 80,
+      "h": 80,
+      "anchor": "bottom",
+      "note": "same art as civic_blue"
+    },
+    "barn": {
+      "sheet": "vr_buildings",
+      "x": 128,
+      "y": 0,
+      "w": 112,
+      "h": 160,
+      "anchor": "bottom",
+      "note": "same art as barn"
+    },
+    "bicycle_cart_down": {
+      "sheet": "dualr_vehicles",
+      "x": 256,
+      "y": 32,
+      "w": 16,
+      "h": 16,
+      "anchor": "bottom",
+      "frames": 2,
+      "note": "box cart (CC-BY, credit DualR)"
+    },
+    "bicycle_cart_left": {
+      "sheet": "dualr_vehicles",
+      "x": 256,
+      "y": 48,
+      "w": 16,
+      "h": 16,
+      "anchor": "bottom",
+      "frames": 2,
+      "note": "box cart (CC-BY, credit DualR)"
+    },
+    "bicycle_cart_right": {
+      "sheet": "dualr_vehicles",
+      "x": 256,
+      "y": 16,
+      "w": 16,
+      "h": 16,
+      "anchor": "bottom",
+      "frames": 2,
+      "note": "box cart (CC-BY, credit DualR)"
+    },
+    "bicycle_cart_up": {
+      "sheet": "dualr_vehicles",
+      "x": 256,
+      "y": 0,
+      "w": 16,
+      "h": 16,
+      "anchor": "bottom",
+      "frames": 2,
+      "note": "box cart (CC-BY, credit DualR)"
+    },
+    "broiler_down_idle": {
+      "sheet": "vr_hen",
+      "x": 16,
+      "y": 0,
+      "w": 16,
+      "h": 16,
+      "anchor": "bottom",
+      "note": "reuses the hen; recolour planned"
+    },
+    "broiler_down_walk": {
+      "sheet": "vr_hen",
+      "x": 0,
+      "y": 0,
+      "w": 16,
+      "h": 16,
+      "anchor": "bottom",
+      "frames": 3,
+      "note": "reuses the hen; recolour planned"
+    },
+    "broiler_house": {
+      "sheet": "gen_broiler_house",
+      "x": 0,
+      "y": 0,
+      "w": 64,
+      "h": 80,
+      "anchor": "bottom",
+      "note": "recoloured from the pack's brown shed by tools/make_buildings.py"
+    },
+    "broiler_left_idle": {
+      "sheet": "vr_hen",
+      "x": 16,
+      "y": 16,
+      "w": 16,
+      "h": 16,
+      "anchor": "bottom",
+      "note": "reuses the hen; recolour planned"
+    },
+    "broiler_left_walk": {
+      "sheet": "vr_hen",
+      "x": 0,
+      "y": 16,
+      "w": 16,
+      "h": 16,
+      "anchor": "bottom",
+      "frames": 3,
+      "note": "reuses the hen; recolour planned"
+    },
+    "broiler_right_idle": {
+      "sheet": "vr_hen",
+      "x": 16,
+      "y": 32,
+      "w": 16,
+      "h": 16,
+      "anchor": "bottom",
+      "note": "reuses the hen; recolour planned"
+    },
+    "broiler_right_walk": {
+      "sheet": "vr_hen",
+      "x": 0,
+      "y": 32,
+      "w": 16,
+      "h": 16,
+      "anchor": "bottom",
+      "frames": 3,
+      "note": "reuses the hen; recolour planned"
+    },
+    "broiler_up_idle": {
+      "sheet": "vr_hen",
+      "x": 16,
+      "y": 48,
+      "w": 16,
+      "h": 16,
+      "anchor": "bottom",
+      "note": "reuses the hen; recolour planned"
+    },
+    "broiler_up_walk": {
+      "sheet": "vr_hen",
+      "x": 0,
+      "y": 48,
+      "w": 16,
+      "h": 16,
+      "anchor": "bottom",
+      "frames": 3,
+      "note": "reuses the hen; recolour planned"
+    },
+    "chick_down_idle": {
+      "sheet": "vr_chick",
+      "x": 16,
+      "y": 0,
+      "w": 16,
+      "h": 16,
+      "anchor": "bottom"
+    },
+    "chick_down_walk": {
+      "sheet": "vr_chick",
+      "x": 0,
+      "y": 0,
+      "w": 16,
+      "h": 16,
+      "anchor": "bottom",
+      "frames": 3
+    },
+    "chick_left_idle": {
+      "sheet": "vr_chick",
+      "x": 16,
+      "y": 16,
+      "w": 16,
+      "h": 16,
+      "anchor": "bottom"
+    },
+    "chick_left_walk": {
+      "sheet": "vr_chick",
+      "x": 0,
+      "y": 16,
+      "w": 16,
+      "h": 16,
+      "anchor": "bottom",
+      "frames": 3
+    },
+    "chick_right_idle": {
+      "sheet": "vr_chick",
+      "x": 16,
+      "y": 32,
+      "w": 16,
+      "h": 16,
+      "anchor": "bottom"
+    },
+    "chick_right_walk": {
+      "sheet": "vr_chick",
+      "x": 0,
+      "y": 32,
+      "w": 16,
+      "h": 16,
+      "anchor": "bottom",
+      "frames": 3
+    },
+    "chick_up_idle": {
+      "sheet": "vr_chick",
+      "x": 16,
+      "y": 48,
+      "w": 16,
+      "h": 16,
+      "anchor": "bottom"
+    },
+    "chick_up_walk": {
+      "sheet": "vr_chick",
+      "x": 0,
+      "y": 48,
+      "w": 16,
+      "h": 16,
+      "anchor": "bottom",
+      "frames": 3
+    },
+    "civic_blue": {
+      "sheet": "vr_buildings",
+      "x": 128,
+      "y": 176,
+      "w": 80,
+      "h": 80,
+      "anchor": "bottom"
+    },
+    "cold_room": {
+      "sheet": "gen_cold_room",
+      "x": 0,
+      "y": 0,
+      "w": 64,
+      "h": 80,
+      "anchor": "bottom",
+      "note": "recoloured from the pack's brown shed by tools/make_buildings.py"
+    },
+    "corn_overripe": {
+      "sheet": "gen_corn_overripe",
+      "x": 0,
+      "y": 0,
+      "w": 16,
+      "h": 32,
+      "anchor": "bottom"
+    },
+    "corn_ripe": {
+      "sheet": "vr_crops",
+      "x": 112,
+      "y": 96,
+      "w": 16,
+      "h": 32,
+      "anchor": "bottom"
+    },
+    "corn_stage1": {
+      "sheet": "vr_crops",
+      "x": 64,
+      "y": 96,
+      "w": 16,
+      "h": 32,
+      "anchor": "bottom"
+    },
+    "corn_stage2": {
+      "sheet": "vr_crops",
+      "x": 80,
+      "y": 96,
+      "w": 16,
+      "h": 32,
+      "anchor": "bottom"
+    },
+    "corn_stage3": {
+      "sheet": "vr_crops",
+      "x": 96,
+      "y": 96,
+      "w": 16,
+      "h": 32,
+      "anchor": "bottom"
+    },
+    "cow_down_idle": {
+      "sheet": "vr_cow",
+      "x": 24,
+      "y": 0,
+      "w": 24,
+      "h": 24,
+      "anchor": "bottom"
+    },
+    "cow_down_walk": {
+      "sheet": "vr_cow",
+      "x": 0,
+      "y": 0,
+      "w": 24,
+      "h": 24,
+      "anchor": "bottom",
+      "frames": 3
+    },
+    "cow_left_idle": {
+      "sheet": "vr_cow",
+      "x": 24,
+      "y": 24,
+      "w": 24,
+      "h": 24,
+      "anchor": "bottom"
+    },
+    "cow_left_walk": {
+      "sheet": "vr_cow",
+      "x": 0,
+      "y": 24,
+      "w": 24,
+      "h": 24,
+      "anchor": "bottom",
+      "frames": 3
+    },
+    "cow_right_idle": {
+      "sheet": "vr_cow",
+      "x": 24,
+      "y": 48,
+      "w": 24,
+      "h": 24,
+      "anchor": "bottom"
+    },
+    "cow_right_walk": {
+      "sheet": "vr_cow",
+      "x": 0,
+      "y": 48,
+      "w": 24,
+      "h": 24,
+      "anchor": "bottom",
+      "frames": 3
+    },
+    "cow_shed": {
+      "sheet": "vr_buildings",
+      "x": 128,
+      "y": 0,
+      "w": 112,
+      "h": 160,
+      "anchor": "bottom",
+      "note": "reuses the barn until its own art exists"
+    },
+    "cow_up_idle": {
+      "sheet": "vr_cow",
+      "x": 24,
+      "y": 72,
+      "w": 24,
+      "h": 24,
+      "anchor": "bottom"
+    },
+    "cow_up_walk": {
+      "sheet": "vr_cow",
+      "x": 0,
+      "y": 72,
+      "w": 24,
+      "h": 24,
+      "anchor": "bottom",
+      "frames": 3
+    },
+    "dairy": {
+      "sheet": "gen_dairy",
+      "x": 0,
+      "y": 0,
+      "w": 80,
+      "h": 80,
+      "anchor": "bottom",
+      "note": "recoloured from the pack's glasshouse by tools/make_buildings.py"
+    },
+    "farmer_down_idle": {
+      "sheet": "vr_farmer",
+      "x": 16,
+      "y": 0,
+      "w": 16,
+      "h": 32,
+      "anchor": "bottom"
+    },
+    "farmer_down_walk": {
+      "sheet": "vr_farmer",
+      "x": 0,
+      "y": 0,
+      "w": 16,
+      "h": 32,
+      "anchor": "bottom",
+      "frames": 3
+    },
+    "farmer_left_idle": {
+      "sheet": "vr_farmer",
+      "x": 16,
+      "y": 32,
+      "w": 16,
+      "h": 32,
+      "anchor": "bottom"
+    },
+    "farmer_left_walk": {
+      "sheet": "vr_farmer",
+      "x": 0,
+      "y": 32,
+      "w": 16,
+      "h": 32,
+      "anchor": "bottom",
+      "frames": 3
+    },
+    "farmer_right_idle": {
+      "sheet": "vr_farmer",
+      "x": 16,
+      "y": 64,
+      "w": 16,
+      "h": 32,
+      "anchor": "bottom"
+    },
+    "farmer_right_walk": {
+      "sheet": "vr_farmer",
+      "x": 0,
+      "y": 64,
+      "w": 16,
+      "h": 32,
+      "anchor": "bottom",
+      "frames": 3
+    },
+    "farmer_up_idle": {
+      "sheet": "vr_farmer",
+      "x": 16,
+      "y": 96,
+      "w": 16,
+      "h": 32,
+      "anchor": "bottom"
+    },
+    "farmer_up_walk": {
+      "sheet": "vr_farmer",
+      "x": 0,
+      "y": 96,
+      "w": 16,
+      "h": 32,
+      "anchor": "bottom",
+      "frames": 3
+    },
+    "farmhouse": {
+      "sheet": "vr_buildings",
+      "x": 0,
+      "y": 0,
+      "w": 80,
+      "h": 96,
+      "anchor": "bottom"
+    },
+    "feeders": {
+      "sheet": "vr_buildings",
+      "x": 64,
+      "y": 160,
+      "w": 64,
+      "h": 16,
+      "anchor": "bottom",
+      "note": "4 pen feeders: sheep, pig, hen, cow"
+    },
+    "goat_down_idle": {
+      "sheet": "vr_goat",
+      "x": 16,
+      "y": 0,
+      "w": 16,
+      "h": 16,
+      "anchor": "bottom"
+    },
+    "goat_down_walk": {
+      "sheet": "vr_goat",
+      "x": 0,
+      "y": 0,
+      "w": 16,
+      "h": 16,
+      "anchor": "bottom",
+      "frames": 3
+    },
+    "goat_left_idle": {
+      "sheet": "vr_goat",
+      "x": 16,
+      "y": 16,
+      "w": 16,
+      "h": 16,
+      "anchor": "bottom"
+    },
+    "goat_left_walk": {
+      "sheet": "vr_goat",
+      "x": 0,
+      "y": 16,
+      "w": 16,
+      "h": 16,
+      "anchor": "bottom",
+      "frames": 3
+    },
+    "goat_right_idle": {
+      "sheet": "vr_goat",
+      "x": 16,
+      "y": 32,
+      "w": 16,
+      "h": 16,
+      "anchor": "bottom"
+    },
+    "goat_right_walk": {
+      "sheet": "vr_goat",
+      "x": 0,
+      "y": 32,
+      "w": 16,
+      "h": 16,
+      "anchor": "bottom",
+      "frames": 3
+    },
+    "goat_shed": {
+      "sheet": "gen_goat_shed",
+      "x": 0,
+      "y": 0,
+      "w": 64,
+      "h": 80,
+      "anchor": "bottom",
+      "note": "recoloured from the pack's brown shed by tools/make_buildings.py"
+    },
+    "goat_up_idle": {
+      "sheet": "vr_goat",
+      "x": 16,
+      "y": 48,
+      "w": 16,
+      "h": 16,
+      "anchor": "bottom"
+    },
+    "goat_up_walk": {
+      "sheet": "vr_goat",
+      "x": 0,
+      "y": 48,
+      "w": 16,
+      "h": 16,
+      "anchor": "bottom",
+      "frames": 3
+    },
+    "hand_cart_down": {
+      "sheet": "dualr_vehicles",
+      "x": 128,
+      "y": 32,
+      "w": 16,
+      "h": 16,
+      "anchor": "bottom",
+      "frames": 2,
+      "note": "small open cart (CC-BY, credit DualR)"
+    },
+    "hand_cart_left": {
+      "sheet": "dualr_vehicles",
+      "x": 128,
+      "y": 48,
+      "w": 16,
+      "h": 16,
+      "anchor": "bottom",
+      "frames": 2,
+      "note": "small open cart (CC-BY, credit DualR)"
+    },
+    "hand_cart_right": {
+      "sheet": "dualr_vehicles",
+      "x": 128,
+      "y": 16,
+      "w": 16,
+      "h": 16,
+      "anchor": "bottom",
+      "frames": 2,
+      "note": "small open cart (CC-BY, credit DualR)"
+    },
+    "hand_cart_up": {
+      "sheet": "dualr_vehicles",
+      "x": 128,
+      "y": 0,
+      "w": 16,
+      "h": 16,
+      "anchor": "bottom",
+      "frames": 2,
+      "note": "small open cart (CC-BY, credit DualR)"
+    },
+    "haybales": {
+      "sheet": "vr_buildings",
+      "x": 192,
+      "y": 160,
+      "w": 64,
+      "h": 48,
+      "anchor": "bottom"
+    },
+    "hen_coop": {
+      "sheet": "vr_buildings",
+      "x": 64,
+      "y": 176,
+      "w": 64,
+      "h": 80,
+      "anchor": "bottom",
+      "note": "reuses the brown shed; recolour planned"
+    },
+    "hen_down_idle": {
+      "sheet": "vr_hen",
+      "x": 16,
+      "y": 0,
+      "w": 16,
+      "h": 16,
+      "anchor": "bottom"
+    },
+    "hen_down_walk": {
+      "sheet": "vr_hen",
+      "x": 0,
+      "y": 0,
+      "w": 16,
+      "h": 16,
+      "anchor": "bottom",
+      "frames": 3
+    },
+    "hen_left_idle": {
+      "sheet": "vr_hen",
+      "x": 16,
+      "y": 16,
+      "w": 16,
+      "h": 16,
+      "anchor": "bottom"
+    },
+    "hen_left_walk": {
+      "sheet": "vr_hen",
+      "x": 0,
+      "y": 16,
+      "w": 16,
+      "h": 16,
+      "anchor": "bottom",
+      "frames": 3
+    },
+    "hen_right_idle": {
+      "sheet": "vr_hen",
+      "x": 16,
+      "y": 32,
+      "w": 16,
+      "h": 16,
+      "anchor": "bottom"
+    },
+    "hen_right_walk": {
+      "sheet": "vr_hen",
+      "x": 0,
+      "y": 32,
+      "w": 16,
+      "h": 16,
+      "anchor": "bottom",
+      "frames": 3
+    },
+    "hen_up_idle": {
+      "sheet": "vr_hen",
+      "x": 16,
+      "y": 48,
+      "w": 16,
+      "h": 16,
+      "anchor": "bottom"
+    },
+    "hen_up_walk": {
+      "sheet": "vr_hen",
+      "x": 0,
+      "y": 48,
+      "w": 16,
+      "h": 16,
+      "anchor": "bottom",
+      "frames": 3
+    },
+    "item_brick": {
+      "sheet": "icon_brick",
+      "x": 0,
+      "y": 0,
+      "w": 16,
+      "h": 16,
+      "anchor": "centre"
+    },
+    "item_butter": {
+      "sheet": "icon_butter",
+      "x": 0,
+      "y": 0,
+      "w": 16,
+      "h": 16,
+      "anchor": "centre"
+    },
+    "item_cheese": {
+      "sheet": "gen_cheese",
+      "x": 0,
+      "y": 0,
+      "w": 16,
+      "h": 16,
+      "anchor": "centre"
+    },
+    "item_clay": {
+      "sheet": "icon_clay",
+      "x": 0,
+      "y": 0,
+      "w": 16,
+      "h": 16,
+      "anchor": "centre"
+    },
+    "item_corn": {
+      "sheet": "icon_item_corn",
+      "x": 0,
+      "y": 0,
+      "w": 16,
+      "h": 16,
+      "anchor": "centre"
+    },
+    "item_egg": {
+      "sheet": "icon_egg",
+      "x": 0,
+      "y": 0,
+      "w": 16,
+      "h": 16,
+      "anchor": "centre"
+    },
+    "item_feed": {
+      "sheet": "icon_feed",
+      "x": 0,
+      "y": 0,
+      "w": 16,
+      "h": 16,
+      "anchor": "centre"
+    },
+    "item_flour": {
+      "sheet": "icon_flour",
+      "x": 0,
+      "y": 0,
+      "w": 16,
+      "h": 16,
+      "anchor": "centre"
+    },
+    "item_milk": {
+      "sheet": "icon_milk",
+      "x": 0,
+      "y": 0,
+      "w": 16,
+      "h": 16,
+      "anchor": "centre"
+    },
+    "item_plank": {
+      "sheet": "icon_plank",
+      "x": 0,
+      "y": 0,
+      "w": 16,
+      "h": 16,
+      "anchor": "centre"
+    },
+    "item_wheat": {
+      "sheet": "icon_item_wheat",
+      "x": 0,
+      "y": 0,
+      "w": 16,
+      "h": 16,
+      "anchor": "centre"
+    },
+    "market": {
+      "sheet": "vr_buildings",
+      "x": 0,
+      "y": 0,
+      "w": 80,
+      "h": 96,
+      "anchor": "bottom",
+      "note": "placeholder until a market stall is drawn"
+    },
+    "pumpkin_overripe": {
+      "sheet": "gen_pumpkin_overripe",
+      "x": 0,
+      "y": 0,
+      "w": 16,
+      "h": 32,
+      "anchor": "bottom"
+    },
+    "pumpkin_ripe": {
+      "sheet": "vr_crops",
+      "x": 48,
+      "y": 224,
+      "w": 16,
+      "h": 32,
+      "anchor": "bottom"
+    },
+    "pumpkin_stage1": {
+      "sheet": "vr_crops",
+      "x": 0,
+      "y": 224,
+      "w": 16,
+      "h": 32,
+      "anchor": "bottom"
+    },
+    "pumpkin_stage2": {
+      "sheet": "vr_crops",
+      "x": 16,
+      "y": 224,
+      "w": 16,
+      "h": 32,
+      "anchor": "bottom"
+    },
+    "pumpkin_stage3": {
+      "sheet": "vr_crops",
+      "x": 32,
+      "y": 224,
+      "w": 16,
+      "h": 32,
+      "anchor": "bottom"
+    },
+    "shed_brown": {
+      "sheet": "vr_buildings",
+      "x": 64,
+      "y": 176,
+      "w": 64,
+      "h": 80,
+      "anchor": "bottom"
+    },
+    "silo": {
+      "sheet": "vr_buildings",
+      "x": 0,
+      "y": 128,
+      "w": 64,
+      "h": 128,
+      "anchor": "bottom",
+      "note": "same art as silo"
+    },
+    "small_truck_down": {
+      "sheet": "dualr_vehicles",
+      "x": 160,
+      "y": 32,
+      "w": 16,
+      "h": 16,
+      "anchor": "bottom",
+      "frames": 2,
+      "note": "covered wagon, the bulkiest of the four (CC-BY, credit DualR)"
+    },
+    "small_truck_left": {
+      "sheet": "dualr_vehicles",
+      "x": 160,
+      "y": 48,
+      "w": 16,
+      "h": 16,
+      "anchor": "bottom",
+      "frames": 2,
+      "note": "covered wagon, the bulkiest of the four (CC-BY, credit DualR)"
+    },
+    "small_truck_right": {
+      "sheet": "dualr_vehicles",
+      "x": 160,
+      "y": 16,
+      "w": 16,
+      "h": 16,
+      "anchor": "bottom",
+      "frames": 2,
+      "note": "covered wagon, the bulkiest of the four (CC-BY, credit DualR)"
+    },
+    "small_truck_up": {
+      "sheet": "dualr_vehicles",
+      "x": 160,
+      "y": 0,
+      "w": 16,
+      "h": 16,
+      "anchor": "bottom",
+      "frames": 2,
+      "note": "covered wagon, the bulkiest of the four (CC-BY, credit DualR)"
+    },
+    "troughs": {
+      "sheet": "vr_buildings",
+      "x": 208,
+      "y": 208,
+      "w": 48,
+      "h": 48,
+      "anchor": "bottom",
+      "note": "water and hay troughs"
+    },
+    "tuk_tuk_down": {
+      "sheet": "dualr_vehicles",
+      "x": 192,
+      "y": 32,
+      "w": 16,
+      "h": 16,
+      "anchor": "bottom",
+      "frames": 2,
+      "note": "wheeled cart with a cab (CC-BY, credit DualR)"
+    },
+    "tuk_tuk_left": {
+      "sheet": "dualr_vehicles",
+      "x": 192,
+      "y": 48,
+      "w": 16,
+      "h": 16,
+      "anchor": "bottom",
+      "frames": 2,
+      "note": "wheeled cart with a cab (CC-BY, credit DualR)"
+    },
+    "tuk_tuk_right": {
+      "sheet": "dualr_vehicles",
+      "x": 192,
+      "y": 16,
+      "w": 16,
+      "h": 16,
+      "anchor": "bottom",
+      "frames": 2,
+      "note": "wheeled cart with a cab (CC-BY, credit DualR)"
+    },
+    "tuk_tuk_up": {
+      "sheet": "dualr_vehicles",
+      "x": 192,
+      "y": 0,
+      "w": 16,
+      "h": 16,
+      "anchor": "bottom",
+      "frames": 2,
+      "note": "wheeled cart with a cab (CC-BY, credit DualR)"
+    },
+    "vehicle_bicycle_cart": {
+      "sheet": "vehicle_bicycle_cart",
+      "x": 0,
+      "y": 0,
+      "w": 24,
+      "h": 14
+    },
+    "vehicle_hand_cart": {
+      "sheet": "vehicle_hand_cart",
+      "x": 0,
+      "y": 0,
+      "w": 24,
+      "h": 14
+    },
+    "vehicle_small_truck": {
+      "sheet": "vehicle_small_truck",
+      "x": 0,
+      "y": 0,
+      "w": 24,
+      "h": 14
+    },
+    "vehicle_tuk_tuk": {
+      "sheet": "vehicle_tuk_tuk",
+      "x": 0,
+      "y": 0,
+      "w": 24,
+      "h": 14
+    },
+    "warning": {
+      "sheet": "gen_warning",
+      "x": 0,
+      "y": 0,
+      "w": 16,
+      "h": 16,
+      "anchor": "centre"
+    },
+    "well": {
+      "sheet": "vr_buildings",
+      "x": 48,
+      "y": 96,
+      "w": 32,
+      "h": 32,
+      "anchor": "bottom"
+    },
+    "wheat_overripe": {
+      "sheet": "gen_wheat_overripe",
+      "x": 0,
+      "y": 0,
+      "w": 16,
+      "h": 32,
+      "anchor": "bottom"
+    },
+    "wheat_ripe": {
+      "sheet": "vr_crops",
+      "x": 240,
+      "y": 0,
+      "w": 16,
+      "h": 32,
+      "anchor": "bottom"
+    },
+    "wheat_stage1": {
+      "sheet": "vr_crops",
+      "x": 192,
+      "y": 0,
+      "w": 16,
+      "h": 32,
+      "anchor": "bottom"
+    },
+    "wheat_stage2": {
+      "sheet": "vr_crops",
+      "x": 208,
+      "y": 0,
+      "w": 16,
+      "h": 32,
+      "anchor": "bottom"
+    },
+    "wheat_stage3": {
+      "sheet": "vr_crops",
+      "x": 224,
+      "y": 0,
+      "w": 16,
+      "h": 32,
+      "anchor": "bottom"
+    }
+  }
 }
