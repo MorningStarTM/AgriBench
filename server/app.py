@@ -4,4 +4,252 @@ Owns: the web application and route registration.
 Builds the app, holds the single live world, and mounts the agent routes
 and the admin routes. The engine is advanced only by loop.py or by an
 admin advance call.
+
+The wire is the standard library's own HTTP server rather than a web
+framework, so the project needs nothing beyond pygame, which is what the
+specification asks for. Routing is a function that takes a method, a path
+and a body, which means every call can be tested without a socket; the
+network tests then prove the socket layer on top of it.
 """
+
+import json
+import threading
+import time
+
+try:
+    from http.server import BaseHTTPRequestHandler, HTTPServer
+    from urllib.parse import urlparse
+except ImportError:                                     # pragma: no cover
+    from BaseHTTPServer import BaseHTTPRequestHandler, HTTPServer
+    from urlparse import urlparse
+
+import agent_api
+from engine.config import load_config
+from engine.logs import default_path
+from server import auth, persistence, routes_admin, routes_agent
+from server.loop import Clockwork, Ticker
+
+
+class FarmServer(object):
+    """The world, its clock and the rules about who may do what."""
+
+    def __init__(self, seed=0, cfg=None, log_path=None, resume=False):
+        self.cfg = load_config() if cfg is None else cfg
+        self.terms = self.cfg["server"]
+        self.seed = seed
+        self.log_path = log_path or default_path(seed)
+        self.clockwork = Clockwork(self.cfg)
+        self.lock = threading.RLock()
+        self.running = False
+        self._saved_tick = 0
+
+        state = persistence.saved_state(self.terms["state_file"]) if resume else None
+        if state:
+            self.seed = state["seed"]
+            self.log_path = state["log_path"]
+            self.agent, self.admin, self.world = persistence.resume(self.cfg, state)
+            self.clockwork.set(state.get("paused"), state.get("seconds_per_tick"),
+                               state.get("mode"))
+            self._saved_tick = self.world.clock.tick
+        else:
+            self._fresh()
+
+    def _fresh(self):
+        self.agent, self.admin, self.world = agent_api.new_run(
+            seed=self.seed, cfg=self.cfg, log_path=self.log_path
+        )
+
+    def door(self, role):
+        return self.admin if role == auth.ADMIN else self.agent
+
+    # -------------------------------------------------------------- clock
+
+    def step(self, real_seconds=None):
+        """Turn real time into ticks. Does nothing in virtual clock mode."""
+        with self.lock:
+            if self.world.ended:
+                return 0
+            ticks = self.clockwork.ticks_for(real_seconds)
+            if ticks:
+                self.world.advance(ticks)
+                self._maybe_save()
+            return ticks
+
+    def set_clock(self, paused=None, seconds_per_tick=None, mode=None):
+        """The admin's clock controls. Every change is written to the log."""
+        with self.lock:
+            change = self.clockwork.set(paused, seconds_per_tick, mode)
+            change = dict(change)
+            change["tick"] = self.world.clock.tick
+            if self.world.log is not None:
+                self.world.log.write("clock", change)
+            return change
+
+    def advance(self, ticks):
+        """Move time forward by hand. Virtual clock mode only."""
+        with self.lock:
+            if self.clockwork.mode != "virtual":
+                return {"ok": False,
+                        "message": "advance works in virtual clock mode only"}
+            self.world.advance(int(ticks))
+            self._maybe_save()
+            return {"ok": True, "tick": self.world.clock.tick}
+
+    def state(self):
+        out = self.clockwork.state()
+        out["tick"] = self.world.clock.tick
+        out["ended"] = self.world.ended
+        out["seed"] = self.seed
+        return out
+
+    # ------------------------------------------------------------- saving
+
+    def save(self):
+        with self.lock:
+            state = persistence.save(self)
+            self._saved_tick = self.world.clock.tick
+            return state
+
+    def _maybe_save(self):
+        every = self.terms["autosave_every_ticks"]
+        if every and self.world.clock.tick - self._saved_tick >= every:
+            self.save()
+
+    def reset(self, seed=None, log_path=None):
+        with self.lock:
+            self.seed = int(self.seed if seed is None else seed)
+            self.log_path = log_path or default_path(self.seed)
+            self._fresh()
+            self._saved_tick = 0
+            return {"ok": True, "seed": self.seed, "tick": 0}
+
+    def stop(self):
+        """
+        Stop serving. A stopped server pauses rather than losing ticks.
+
+        The run is saved first, so the next start resumes from here and no
+        game time passes while nobody is playing. An outage must never
+        punish the agent for being away.
+        """
+        with self.lock:
+            self.running = False
+            if self.terms["pause_on_stop"]:
+                self.clockwork.paused = True
+            self.save()
+            if self.world.log is not None:
+                self.world.log.write("stopped", {"tick": self.world.clock.tick})
+
+    # --------------------------------------------------------- the routes
+
+    def handle(self, method, path, body, key):
+        """
+        One API call. Returns (status, payload).
+
+        The key decides who is asking before anything else happens, so an
+        agent key reaching an admin route never gets as far as the world.
+        """
+        role = auth.who(self.cfg, key)
+        allowed, message = auth.may(role, path)
+        if not allowed:
+            return (401 if role is None else 403, {"ok": False, "message": message})
+
+        with self.lock:
+            for routes in (routes_agent, routes_admin):
+                answer = routes.handle(self, method, path, body or {}, role)
+                if answer is not None:
+                    return answer
+        return (404, {"ok": False, "message": "no such call: %s %s" % (method, path)})
+
+
+# ---------------------------------------------------------------- the wire
+
+def make_handler(farm):
+    class Handler(BaseHTTPRequestHandler):
+        protocol_version = "HTTP/1.1"
+
+        def log_message(self, *_):
+            """Quiet: the run log is the record, not the console."""
+
+        def _answer(self, status, payload):
+            data = json.dumps(payload, sort_keys=True, default=str).encode("utf-8")
+            self.send_response(status)
+            self.send_header("Content-Type", "application/json")
+            self.send_header("Content-Length", str(len(data)))
+            self.end_headers()
+            self.wfile.write(data)
+
+        def do_GET(self):
+            path = urlparse(self.path).path
+            key = self.headers.get(auth.KEY_HEADER, "")
+            self._answer(*farm.handle("GET", path, None, key))
+
+        def do_POST(self):
+            path = urlparse(self.path).path
+            key = self.headers.get(auth.KEY_HEADER, "")
+            length = int(self.headers.get("Content-Length") or 0)
+            raw = self.rfile.read(length) if length else b""
+            try:
+                body = json.loads(raw.decode("utf-8")) if raw else {}
+            except ValueError:
+                self._answer(400, {"ok": False, "message": "the body is not JSON"})
+                return
+            self._answer(*farm.handle("POST", path, body, key))
+
+    return Handler
+
+
+class Serving(object):
+    """A running server: the socket and the thread that drives its clock."""
+
+    def __init__(self, farm, host=None, port=None):
+        self.farm = farm
+        host = farm.terms["host"] if host is None else host
+        port = farm.terms["port"] if port is None else port
+        self.http = HTTPServer((host, port), make_handler(farm))
+        self.host, self.port = self.http.server_address
+        self.ticker = Ticker(farm)
+        self._thread = None
+
+    def start(self):
+        self.farm.running = True
+        self._thread = threading.Thread(target=self.http.serve_forever)
+        self._thread.daemon = True
+        self._thread.start()
+        self.ticker.start()
+        return self
+
+    def stop(self):
+        self.ticker.stop()
+        self.farm.stop()
+        self.http.shutdown()
+        self.http.server_close()
+        if self._thread is not None:
+            self._thread.join(timeout=2)
+
+    def url(self):
+        return "http://%s:%d" % (self.host, self.port)
+
+    def __enter__(self):
+        return self.start()
+
+    def __exit__(self, *_):
+        self.stop()
+
+
+def serve(seed=0, cfg=None, resume=True, host=None, port=None):
+    """Start a server and keep it running until the process is stopped."""
+    farm = FarmServer(seed=seed, cfg=cfg, resume=resume)
+    serving = Serving(farm, host=host, port=port).start()
+    print("AgriBench server on %s, seed %s, %s clock"
+          % (serving.url(), farm.seed, farm.clockwork.mode))
+    print("agent key %r, admin key %r"
+          % (farm.terms["agent_key"], farm.terms["admin_key"]))
+    print("state saved to %s, log at %s"
+          % (farm.terms["state_file"], farm.log_path))
+    try:
+        while True:
+            time.sleep(1)
+    except KeyboardInterrupt:
+        print("\nstopping, the run is saved")
+        serving.stop()
+    return farm
