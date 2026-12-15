@@ -8,7 +8,7 @@ clock and the save file, and this is a client of it:
 
 ```
 AI agent  ──MCP──▶  mcp/bridge.py  ──HTTP + agent key──▶  run.py server  ──▶  world
-          stdio                      127.0.0.1:8000
+          stdio                      127.0.0.1:8731
           or HTTP
 ```
 
@@ -26,7 +26,7 @@ python run.py server 7
 ```
 
 ```
-AgriBench server on http://127.0.0.1:8000, seed 7, real clock
+AgriBench server on http://127.0.0.1:8731, seed 7, real clock
 agent key 'agent-...', admin key 'admin-...'
 ```
 
@@ -42,7 +42,7 @@ command line:
 
 | flag | variable | default |
 |---|---|---|
-| `--farm URL` | `AGRIBENCH_URL` | `http://127.0.0.1:8000` |
+| `--farm URL` | `AGRIBENCH_URL` | `http://127.0.0.1:8731` |
 | `--key KEY` | `AGRIBENCH_AGENT_KEY` | *required* |
 | `--host` | `MCP_HOST` | `127.0.0.1` |
 | `--port` | `MCP_PORT` | `8900` |
@@ -60,7 +60,7 @@ fails there with a plain message instead of inside an agent's first move.
       "command": "python",
       "args": ["/opt/agribench/mcp/bridge.py", "--stdio"],
       "env": {
-        "AGRIBENCH_URL": "http://127.0.0.1:8000",
+        "AGRIBENCH_URL": "http://127.0.0.1:8731",
         "AGRIBENCH_AGENT_KEY": "agent-..."
       }
     }

@@ -2,7 +2,7 @@
 #
 # Two processes sit behind this, both bound to localhost:
 #
-#   python run.py server            the farm, port 8000, owns the world
+#   python run.py server            the farm, port 8731, owns the world
 #   python mcp/bridge.py --http     the MCP bridge, port 8900
 #
 # Only the bridge is published. The farm is never exposed: the bridge

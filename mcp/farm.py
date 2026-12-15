@@ -24,7 +24,11 @@ try:                                  # Python 3
 except ImportError:                   # pragma: no cover
     raise SystemExit("mcp/farm.py needs Python 3")
 
-DEFAULT_URL = "http://127.0.0.1:8000"
+# The port engine/config.py gives the server. This file may not import
+# the engine, so the number is repeated here and tests/test_mcp.py pins
+# the two together: a bridge whose default cannot reach the farm's
+# default is a bridge that fails on a first install and nowhere else.
+DEFAULT_URL = "http://127.0.0.1:8731"
 KEY_HEADER = "X-Key"
 
 

@@ -20,6 +20,13 @@ Wants=network-online.target
 Type=simple
 User=agribench
 WorkingDirectory=/opt/agribench
+
+# Both keys. The config ships with the strings "agent-key" and
+# "admin-key", which are not keys at all on a machine anyone else can
+# reach. Without this file the server generates a pair and keeps them in
+# runs/keys.json, which works but leaves them where the run log lives.
+EnvironmentFile=/etc/agribench/farm.env
+
 ExecStart=/usr/bin/python3 run.py server 7
 Restart=always
 RestartSec=5
@@ -47,7 +54,7 @@ Requires=agribench.service
 Type=simple
 User=agribench
 WorkingDirectory=/opt/agribench
-Environment=AGRIBENCH_URL=http://127.0.0.1:8000
+Environment=AGRIBENCH_URL=http://127.0.0.1:8731
 Environment=MCP_HOST=127.0.0.1
 Environment=MCP_PORT=8900
 
@@ -69,6 +76,13 @@ ProtectHome=yes
 WantedBy=multi-user.target
 
 
-# /etc/agribench/agent.env, chmod 600, owned by root:
+# /etc/agribench/farm.env, chmod 600, owned by root, read by the farm:
 #
-#   AGRIBENCH_AGENT_KEY=the-agent-key-the-farm-printed-at-startup
+#   AGRIBENCH_AGENT_KEY=agent-...
+#   AGRIBENCH_ADMIN_KEY=admin-...
+#
+# /etc/agribench/agent.env, the same but the agent key alone, read by
+# the bridge. Two files rather than one, because the bridge must never
+# be able to approve a loan.
+#
+# See DEPLOY.md for the whole sequence, including Tailscale.
