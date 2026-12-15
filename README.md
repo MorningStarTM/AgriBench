@@ -91,6 +91,18 @@ then tell you what the change did to the farm.
 | [runs/](runs/) | JSON lines logs, four files per run: the log and the three journals. |
 | [run.py](run.py) | Entry point: server, admin, watch, headless, replay, report. |
 
+## Deploying it
+
+One game day is thirty real minutes, so the farm has to run all the time
+while the agent visits in gaps. [DEPLOY.md](DEPLOY.md) is the whole
+sequence: GCP on the trial credit or Oracle Always Free, Tailscale instead
+of a public port, the two key files, and the systemd units. Only the
+provider section differs between the two, so moving later is an afternoon.
+
+The server needs **no dependencies at all** â€” standard library only.
+pygame is for the window and pillow for the sprite tools, both imported
+lazily, and `run.py server` reaches neither.
+
 ## Running
 
 Python 3.8 or newer. Standard library only, apart from pygame for the
@@ -124,7 +136,7 @@ The other three are, one per question, one JSON object a line:
 | `run_7_inventory.jsonl` | What was the farm holding? Goods in all six places they can stand, every perishable lot with the days it has left, animals pen by pen, what is in the ground, the buildings and the vehicle. |
 
 Losses are the reason the accounts journal exists. Spoilage and dead animals
-never touch the ledger — the farm is poorer and no coin moved — so they are
+never touch the ledger â€” the farm is poorer and no coin moved â€” so they are
 valued at base price and written beside the revenue they cancel out. An agent
 that harvests more than it can get to market looks profitable right up to the
 day it is not, and `loss_share_of_revenue` is the single number that says so.
@@ -150,7 +162,7 @@ being scored is being scored on something else.
 
 Nothing in these files is measured for them. Every number is read back out of
 the world or the ledger it already keeps, so a run with the journals on is the
-same run as the same seed with them off — which
+same run as the same seed with them off â€” which
 [tests/test_journals.py](tests/test_journals.py) checks by playing it both
 ways.
 
