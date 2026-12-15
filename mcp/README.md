@@ -70,10 +70,11 @@ fails there with a plain message instead of inside an agent's first move.
 
 ## Hosting it
 
-[`nginx.conf.example`](nginx.conf.example) and
-[`agribench.service.example`](agribench.service.example) are the two files
-you need. Both processes bind to localhost; nginx holds the public port,
-the TLS and the token.
+[`deploy/`](../deploy/) holds the two systemd units, a bootstrap script
+that installs them, and an nginx config for the day you publish this.
+Both processes bind to localhost; nginx, if you use it, holds the public
+port, the TLS and the token. [DEPLOY.md](../DEPLOY.md) is the whole
+sequence, and the default route needs no nginx at all.
 
 **Only the bridge is published, and the bridge is the door.** It holds the
 agent key and does not check who is calling, so anything that reaches it is

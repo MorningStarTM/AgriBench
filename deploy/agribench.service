@@ -1,0 +1,38 @@
+# The farm. Owns the world, the clock and the save file.
+#
+#   sudo cp deploy/agribench.service /etc/systemd/system/
+#
+# deploy/bootstrap.sh does this for you, along with the keys.
+
+[Unit]
+Description=AgriBench farm simulation
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=agribench
+WorkingDirectory=/opt/agribench
+
+# Both keys. The config ships with the strings "agent-key" and
+# "admin-key", which are not keys at all on a machine anyone else can
+# reach. Without this file the server generates a pair and keeps them in
+# runs/keys.json, which works but puts them where the run log lives.
+EnvironmentFile=/etc/agribench/farm.env
+
+ExecStart=/usr/bin/python3 run.py server 7
+Restart=always
+RestartSec=5
+
+# The run log and the save file live here and must survive a restart:
+# the world is rebuilt by replaying the log, so losing runs/ loses the
+# farm even though the save file itself is tiny.
+ReadWritePaths=/opt/agribench/runs /opt/agribench/data
+
+NoNewPrivileges=yes
+PrivateTmp=yes
+ProtectSystem=strict
+ProtectHome=yes
+
+[Install]
+WantedBy=multi-user.target

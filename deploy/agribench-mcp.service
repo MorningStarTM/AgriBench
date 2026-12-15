@@ -1,0 +1,38 @@
+# The MCP bridge, in front of the farm. Holds no world of its own.
+#
+#   sudo cp deploy/agribench-mcp.service /etc/systemd/system/
+#
+# The farm must come up first: the bridge fetches its tool list from it
+# at startup and exits if it cannot. That is on purpose, so a broken
+# deployment fails at boot rather than at an agent's first move, and
+# Restart=on-failure turns the race at boot into a retry.
+
+[Unit]
+Description=AgriBench MCP bridge
+After=agribench.service
+Requires=agribench.service
+
+[Service]
+Type=simple
+User=agribench
+WorkingDirectory=/opt/agribench
+Environment=AGRIBENCH_URL=http://127.0.0.1:8731
+Environment=MCP_HOST=127.0.0.1
+Environment=MCP_PORT=8900
+
+# The agent key, and only the agent key. The bridge must never be able
+# to approve a loan: that is the owner's call and the whole reason there
+# are two keys.
+EnvironmentFile=/etc/agribench/agent.env
+
+ExecStart=/usr/bin/python3 mcp/bridge.py --http
+Restart=on-failure
+RestartSec=5
+
+NoNewPrivileges=yes
+PrivateTmp=yes
+ProtectSystem=strict
+ProtectHome=yes
+
+[Install]
+WantedBy=multi-user.target

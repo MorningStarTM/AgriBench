@@ -21,7 +21,7 @@ Nothing is published to the internet. The farm and the bridge both listen
 on localhost and Tailscale carries the tailnet to them, so there is no
 public port, no domain, no certificate and no bearer token that can leak.
 If you would rather publish it, use
-[mcp/nginx.conf.example](mcp/nginx.conf.example) and read the warning in
+[deploy/nginx.conf.example](deploy/nginx.conf.example) and read the warning in
 it first.
 
 ## 1. The VM
@@ -126,26 +126,35 @@ reach it. Leave the public IP where it is: the VM still needs outbound
 internet for `apt` and `git`, and removing it means a NAT gateway, which
 costs more than the address does.
 
-## 3. The code
+## 3. The code, the keys and the services
+
+One script does all three, and running it again after a `git pull` is
+safe: it leaves existing keys alone and restarts the services on the new
+code.
 
 ```bash
 sudo apt-get update && sudo apt-get install -y git
-sudo useradd --system --create-home --home-dir /opt/agribench agribench
-sudo -u agribench git clone --depth 1 \
-    https://github.com/MorningStarTM/AgriBench.git /opt/agribench
-cd /opt/agribench && python3 --version        # 3.8 or newer is enough
+git clone --depth 1 https://github.com/MorningStarTM/AgriBench.git
+cd AgriBench
+sudo sh deploy/bootstrap.sh
 ```
 
-No `pip install`. Confirm it before going further:
+It creates the service user, copies the code to `/opt/agribench`,
+generates the two key files, **plays a game year headless as a smoke
+test**, then installs and starts both units. The smoke test is there so a
+mistake surfaces before anything is a service: if `run.py headless` fails,
+the server would have failed too, and finding out here is cheaper than
+finding out from `journalctl`.
 
-```bash
-sudo -u agribench python3 run.py headless 7 1
-```
+It prints the agent key at the end. That is the one you give your MCP
+client; the admin key stays on the box.
 
-That plays a game year on a virtual clock in seconds and prints the
-summary. If it works, the server will.
+No `pip install` anywhere. The server is standard library only.
 
-## 4. The keys
+Sections 4 and 5 explain what the script did, for when you need to change
+it. Skip to section 6 if it worked.
+
+## 4. The keys, explained
 
 The config ships with the strings `agent-key` and `admin-key`. They are
 fine on a laptop. `serve()` resolves real ones before it opens a socket:
@@ -153,7 +162,7 @@ the environment wins, anything you set by hand is left alone, and
 otherwise a random pair is generated and kept in `runs/keys.json` so a
 reboot does not lock your bridge out.
 
-On a server, set them explicitly and let root own the file:
+`deploy/bootstrap.sh` does this. By hand it is:
 
 ```bash
 sudo mkdir -p /etc/agribench
@@ -177,11 +186,13 @@ sudo chown root:agribench /etc/agribench/*.env
 That split is the whole reason there are two keys. An agent that can
 approve its own borrowing is not being tested on anything.
 
-## 5. The services
+## 5. The services, explained
 
-Copy the two units out of
-[mcp/agribench.service.example](mcp/agribench.service.example), which has
-them both with comments. On Oracle, add the tournament unit from
+`deploy/bootstrap.sh` has already installed and started both units, so
+there is nothing to do here unless you skipped it. The units themselves
+are [deploy/agribench.service](deploy/agribench.service) and
+[deploy/agribench-mcp.service](deploy/agribench-mcp.service), with the
+reasoning in their comments. On Oracle, add the tournament unit from
 [the idle rule](#the-oracle-idle-rule) as well.
 
 ```bash
