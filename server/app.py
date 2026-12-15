@@ -237,13 +237,31 @@ class Serving(object):
 
 
 def serve(seed=0, cfg=None, resume=True, host=None, port=None):
-    """Start a server and keep it running until the process is stopped."""
+    """
+    Start a server and keep it running until the process is stopped.
+
+    This is the only entry point that resolves the keys, because it is
+    the only one that opens a socket a stranger might find. Everything
+    else -- the tests, the window, a bot -- builds a FarmServer directly
+    and keeps the config's own keys, which is what makes them easy to
+    work with on a laptop.
+    """
+    cfg = load_config() if cfg is None else cfg
+    source = auth.resolve(cfg)
     farm = FarmServer(seed=seed, cfg=cfg, resume=resume)
     serving = Serving(farm, host=host, port=port).start()
     print("AgriBench server on %s, seed %s, %s clock"
           % (serving.url(), farm.seed, farm.clockwork.mode))
-    print("agent key %r, admin key %r"
-          % (farm.terms["agent_key"], farm.terms["admin_key"]))
+    print("agent key %r (%s), admin key %r (%s)"
+          % (farm.terms["agent_key"], source["agent_key"],
+             farm.terms["admin_key"], source["admin_key"]))
+    if "generated" in source.values():
+        print("keys kept in %s. Set %s and %s to choose your own."
+              % (auth.key_path(cfg), auth.ENV["agent_key"],
+                 auth.ENV["admin_key"]))
+    if farm.terms["agent_key"] == auth.SHIPPED["agent_key"]:
+        print("WARNING: this is the shipped agent key. Anything that can "
+              "reach this port is playing your farm.")
     print("state saved to %s, log at %s"
           % (farm.terms["state_file"], farm.log_path))
     try:
