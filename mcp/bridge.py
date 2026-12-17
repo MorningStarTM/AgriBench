@@ -7,6 +7,7 @@ project's own `server` package for anything that imported both.
 
     python mcp/bridge.py --stdio
     python mcp/bridge.py --http --port 8900
+    python mcp/bridge.py --http --port 8901 --owner
 
 stdio is for a client that launches this as a child process, which is
 how desktop clients do it. HTTP is for everything else, and is what sits
@@ -16,10 +17,19 @@ Options, all of which also read from the environment so a systemd unit
 or a container does not need a command line:
 
     --farm URL        where the AgriBench server is   AGRIBENCH_URL
-    --key KEY         the agent key                   AGRIBENCH_AGENT_KEY
+    --key KEY         the key to use                  AGRIBENCH_AGENT_KEY
+                                                      AGRIBENCH_ADMIN_KEY
+    --owner           the owner's tools, not the agent's
     --host HOST       what to bind, HTTP only         MCP_HOST
     --port PORT       what port, HTTP only            MCP_PORT
     --path PATH       the endpoint path, HTTP only    MCP_PATH
+
+--owner serves a different tool list against the same farm: what needs
+attention, how the run is going, the three journals, and the one call
+that answers a loan request. It needs the admin key, which the agent's
+bridge must never be given, so the two run as two processes. See
+mcp/owner.py for why that separation is the benchmark rather than a
+precaution.
 
 Bind to 127.0.0.1 and let nginx hold the public port and the TLS. The
 default does that. Binding this straight at the internet would put an
@@ -36,11 +46,14 @@ if HERE not in sys.path:
     sys.path.insert(0, HERE)
 
 from farm import DEFAULT_URL, Farm, FarmError        # noqa: E402
-from protocol import Session, parse                  # noqa: E402
+from owner import OwnerTools                          # noqa: E402
+from protocol import (OWNER_INFO, OWNER_INSTRUCTIONS,  # noqa: E402
+                      Session, parse)
 from toolset import Tools                            # noqa: E402
 
 DEFAULT_PATH = "/mcp"
 DEFAULT_PORT = 8900
+OWNER_PORT = 8901
 
 
 # ------------------------------------------------------------------- stdio
@@ -107,7 +120,11 @@ def make_handler(session, path):
             # No server-initiated stream: every reply is scoped to its
             # own POST, so there is nothing for a standing GET to carry.
             if self.path.rstrip("/") in ("/health", "/healthz"):
-                return self._send(200, {"ok": True, "server": "agribench-mcp"})
+                # The session's own name, so curl on the health route
+                # tells the two bridges apart. They are the same image
+                # on different ports and the only difference that
+                # matters is which key is inside.
+                return self._send(200, {"ok": True, "server": session.name})
             self._send(405, {"error": "POST to %s" % path})
 
         def do_DELETE(self):            # noqa: N802
@@ -171,11 +188,13 @@ def _log(message):
     sys.stderr.flush()
 
 
-def build(url, key, actions=None):
+def build(url, key, actions=None, owner=False):
     """A session against this farm, with the tool list already fetched."""
     farm = Farm(url=url, key=key)
-    tools = Tools(farm, actions=actions)
-    return Session(tools)
+    if owner:
+        return Session(OwnerTools(farm), name="agribench-owner",
+                       info=OWNER_INFO, instructions=OWNER_INSTRUCTIONS)
+    return Session(Tools(farm, actions=actions))
 
 
 def main(argv):
@@ -185,13 +204,16 @@ def main(argv):
         return 0
 
     url = options.get("farm") or os.environ.get("AGRIBENCH_URL", DEFAULT_URL)
-    key = options.get("key") or os.environ.get("AGRIBENCH_AGENT_KEY")
+    owner = bool(options.get("owner"))
+    variable = "AGRIBENCH_ADMIN_KEY" if owner else "AGRIBENCH_AGENT_KEY"
+    key = options.get("key") or os.environ.get(variable)
     if not key:
-        _log("no agent key. Pass --key or set AGRIBENCH_AGENT_KEY. The farm "
-             "prints both keys when `python run.py server` starts.")
+        _log("no %s key. Pass --key or set %s. The farm prints both keys "
+             "when `python run.py server` starts."
+             % ("admin" if owner else "agent", variable))
         return 2
 
-    session = build(url, key)
+    session = build(url, key, owner=owner)
     try:
         # Fetched once, now, so a misconfigured URL or a wrong key fails
         # here with a plain message instead of inside the first tool call
@@ -200,11 +222,14 @@ def main(argv):
     except FarmError as error:
         _log(str(error))
         return 2
-    _log("%d tools, farm at %s" % (count, url))
+    _log("%d %s tools, farm at %s"
+         % (count, "owner" if owner else "agent", url))
 
     if options.get("http"):
         host = options.get("host") or os.environ.get("MCP_HOST", "127.0.0.1")
-        port = int(options.get("port") or os.environ.get("MCP_PORT", DEFAULT_PORT))
+        port = int(options.get("port")
+                   or os.environ.get("MCP_PORT",
+                                     OWNER_PORT if owner else DEFAULT_PORT))
         path = options.get("path") or os.environ.get("MCP_PATH", DEFAULT_PATH)
         return run_http(session, host, port, path)
     return run_stdio(session)
@@ -212,7 +237,7 @@ def main(argv):
 
 def _options(argv):
     """--flag value, and bare --flag for the switches."""
-    switches = ("stdio", "http", "help")
+    switches = ("stdio", "http", "help", "owner")
     out = {}
     rest = list(argv)
     while rest:

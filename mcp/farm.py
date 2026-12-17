@@ -116,6 +116,55 @@ class Farm(object):
     def next_visit(self, hours):
         return self.call("POST", "/next_visit", {"hours": hours})
 
+    # ------------------------------------------------- the owner's calls
+    # All behind the admin key. A Farm built with the agent key gets a
+    # 403 from every one of them, which is the point: the separation is
+    # the server's to enforce, not this client's to remember.
+
+    def attention(self):
+        """What needs doing, worst first."""
+        return self.call("GET", "/admin/attention")
+
+    def progress(self):
+        """How the run is going: net worth, months, what the farm owns."""
+        return self.call("GET", "/admin/progress")
+
+    def report(self):
+        """The three journals of the whole run, read from their files."""
+        return self.call("GET", "/admin/report")
+
+    def journals(self):
+        """The three journals' live view of the world as it stands."""
+        return self.call("GET", "/admin/journals")
+
+    def history(self):
+        """The last sixty day records and every month report."""
+        return self.call("GET", "/admin/history")
+
+    def loans(self):
+        return self.call("GET", "/admin/loans")
+
+    def decide(self, request_id, approve, amount=None, months=None, reason=""):
+        return self.call("POST", "/admin/loans/%d/decide" % int(request_id),
+                         {"approve": bool(approve), "amount": amount,
+                          "months": months, "reason": reason})
+
+    def away(self):
+        return self.call("GET", "/admin/away")
+
+    def set_clock(self, paused=None, seconds_per_tick=None, mode=None):
+        body = {}
+        if paused is not None:
+            body["paused"] = bool(paused)
+        if seconds_per_tick is not None:
+            body["seconds_per_tick"] = float(seconds_per_tick)
+        if mode is not None:
+            body["mode"] = mode
+        return self.call("POST", "/admin/clock", body)
+
+    def save(self):
+        return self.call("POST", "/admin/save")
+
     def alive(self):
         """Whether the farm is up, without raising."""
         try:

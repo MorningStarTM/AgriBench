@@ -58,6 +58,32 @@ INSTRUCTIONS = (
     "you left the farm in a state that survives your absence."
 )
 
+OWNER_INFO = {"name": "agribench-owner", "version": "1.0.0"}
+
+OWNER_INSTRUCTIONS = (
+    "These tools watch an AgriBench farm; they do not play it. The farm "
+    "is a business simulation that an AI agent is running, on a clock "
+    "that moves whether or not anyone is connected: one game day takes "
+    "thirty real minutes.\n\n"
+    "You are the owner here, not the farmer. There is no plant or sell "
+    "tool, and that is deliberate -- the agent plays through a separate "
+    "connection with a key that cannot reach any of these.\n\n"
+    "When asked how the farm is doing, call farm_attention. It answers in "
+    "sentences, worst first, and says what ignoring each thing costs. For "
+    "how the run is going rather than what needs doing, call "
+    "farm_progress. Quote the numbers it gives you; do not estimate "
+    "them.\n\n"
+    "The one thing you can change is a loan. farm_loans shows requests "
+    "waiting, farm_decide answers one. Say what the bank's own formula "
+    "would have allowed before recommending anything, and ask the owner "
+    "before approving: the whole reason this is the owner's call is that "
+    "the agent must not grant its own borrowing.\n\n"
+    "Losses are the thing to watch. Spoiled goods and dead animals never "
+    "touch the ledger, so revenue can look healthy while the farm is "
+    "quietly bleeding. farm_books reports them beside the revenue they "
+    "cancel out."
+)
+
 # JSON-RPC and MCP error codes.
 PARSE_ERROR = -32700
 INVALID_REQUEST = -32600
@@ -70,9 +96,15 @@ UNSUPPORTED_PROTOCOL_VERSION = -32022
 class Session(object):
     """One MCP conversation. Holds no state between calls, by design."""
 
-    def __init__(self, tools, name="agribench"):
+    def __init__(self, tools, name="agribench", info=None, instructions=None):
         self.tools = tools
         self.name = name
+        # The owner's bridge and the agent's are the same protocol over a
+        # different tool list, so they differ only in what they say about
+        # themselves. A client showing both needs them to say different
+        # things, or the person picks the wrong one.
+        self.info = info or SERVER_INFO
+        self.instructions = instructions or INSTRUCTIONS
 
     # ------------------------------------------------------------ dispatch
 
@@ -131,8 +163,8 @@ class Session(object):
             "resultType": "complete",
             "supportedVersions": list(SUPPORTED),
             "capabilities": {"tools": {}},
-            "instructions": INSTRUCTIONS,
-            "_meta": {SERVER_INFO_META: SERVER_INFO},
+            "instructions": self.instructions,
+            "_meta": {SERVER_INFO_META: self.info},
         }
 
     def _do_initialize(self, params):
@@ -148,8 +180,8 @@ class Session(object):
         return {
             "protocolVersion": agreed,
             "capabilities": {"tools": {"listChanged": False}},
-            "serverInfo": SERVER_INFO,
-            "instructions": INSTRUCTIONS,
+            "serverInfo": self.info,
+            "instructions": self.instructions,
         }
 
     def _do_ping(self, params):
