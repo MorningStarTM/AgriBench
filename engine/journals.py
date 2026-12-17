@@ -92,7 +92,7 @@ def activity(world):
             "walk": farmer.walk_ticks,
             "idle": farmer.idle_ticks,
         },
-        "shares": _shares({
+        "shares": shares({
             "work": farmer.work_ticks,
             "walk": farmer.walk_ticks,
             "idle": farmer.idle_ticks,
@@ -578,7 +578,7 @@ class Journals(object):
             "tasks_failed": self._day_failed,
             "results": world.results_count - self._last_actions,
             "ticks": spent,
-            "shares": _shares(spent, total),
+            "shares": shares(spent, total),
             "queue_left": len(farmer.queue),
             "plots_idle": world.plots.idle_count(),
         })
@@ -759,7 +759,7 @@ def activity_report(path):
         "gap_ticks": _spread(gaps),
         "promised_hours": _spread(promised),
         "ticks": ticks,
-        "shares": _shares(ticks, spent),
+        "shares": shares(ticks, spent),
         "busiest_day": max(days, key=lambda r: r.get("actions_sent", 0))["day"]
                        if days else None,
         "idle_days": [r["day"] for r in days if not r.get("actions_sent")],
@@ -957,9 +957,9 @@ def text(report):
         lines.append("  nothing recorded")
         return "\n".join(lines)
     latest = inv["latest"]
-    lines.append("  day %s: %s" % (latest["day"], _items(latest["goods"])))
+    lines.append("  day %s: %s" % (latest["day"], describe_items(latest["goods"])))
     lines.append("  worth %.2f, held at most: %s"
-                 % (latest["goods_value"], _items(inv["peak_goods"])))
+                 % (latest["goods_value"], describe_items(inv["peak_goods"])))
     for place, used in sorted(inv["peak_by_place"].items()):
         lines.append("    peak in %-12s %d" % (place, used))
     for pen, detail in sorted(latest["animals"].items()):
@@ -1090,7 +1090,8 @@ def _totals_of(lots):
     return out
 
 
-def _shares(parts, total):
+def shares(parts, total):
+    """Each part as a fraction of the total, or zeros when there is none."""
     if not total:
         return dict((key, 0.0) for key in parts)
     return dict((key, round(value / float(total), 4)) for key, value in parts.items())
@@ -1120,7 +1121,8 @@ def _in_range(day, first_day, last_day):
     return True
 
 
-def _items(totals):
+def describe_items(totals):
+    """A pile of goods as a phrase: "12 wheat, 3 egg", or "nothing"."""
     if not totals:
         return "nothing"
     return ", ".join("%d %s" % (qty, item) for item, qty in sorted(totals.items()))

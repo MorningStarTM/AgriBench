@@ -85,11 +85,51 @@ then tell you what the change did to the farm.
 | [data/map.json](data/map.json) | The map layout as data, so zones move without editing logic. |
 | [assets/](assets/) | The sprite pack, plus [manifest.json](assets/manifest.json) mapping names to files. |
 | [agent_api.py](agent_api.py) | `observe()` and `act()`: the only door the AI agent uses. |
-| [mcp/](mcp/) | The MCP bridge: every action as a tool, over stdio or HTTP. See [mcp/README.md](mcp/README.md). |
+| [mcp/](mcp/) | The MCP bridges: the agent's tools, and the owner's. See [mcp/README.md](mcp/README.md). |
+| [engine/watch.py](engine/watch.py) | What needs attention and how the run is going: the owner's two views. |
+| [deploy/](deploy/) | Systemd units, the bootstrap script, an nginx config, and the key generator. |
 | [examples/](examples/) | A tiny example agent client to copy. |
 | [tests/](tests/) | Economy, determinism and bank tests, plus the baseline balancing bots. |
 | [runs/](runs/) | JSON lines logs, four files per run: the log and the three journals. |
 | [run.py](run.py) | Entry point: server, admin, watch, headless, replay, report. |
+
+## Time away counts
+
+The sim is not meant to be watched. Close it, come back five hours
+later, and five hours of farm have happened: the save notes the real
+time it was written and the next start runs the ticks the gap was worth,
+at the ordinary pace of one game day every thirty real minutes.
+
+So an agent that visits ten or fifteen times a day sees a farm that
+moved on in between. It cuts both ways -- the wheat ripens and then goes
+over, the feeders empty, the bread goes stale, and nobody fed anything
+while you were out. `farm_attention` opens with the gap for that reason.
+
+| Setting | Default | What it does |
+| --- | --- | --- |
+| `server.catch_up_on_resume` | `True` | Off means the old rule: a closed sim is a frozen sim. |
+| `server.max_catch_up_ticks` | `9600` | The ceiling on one catch-up, 40 game days, so a run abandoned for a month does not come back dead. |
+
+A virtual clock owes nothing for the gap, because real seconds buy no
+ticks in that mode while the server is running either.
+
+## Running it in containers
+
+Three containers, no dependencies: the farm, a bridge on the agent key,
+and a bridge on the admin key for you.
+
+```bash
+sh deploy/keys.sh
+docker compose up -d --build
+claude mcp add --transport http agribench       http://127.0.0.1:8900/mcp
+claude mcp add --transport http agribench-owner http://127.0.0.1:8901/mcp
+```
+
+The second one is how you ask Claude what is happening instead of
+watching the window: *what needs doing*, *how is the run going*, *where
+did the money go*, *is a loan waiting*. It runs on the admin key in its
+own process, because an agent that can read its own refusal rate is
+being scored on something else. See [DOCKER.md](DOCKER.md).
 
 ## Deploying it
 

@@ -1,0 +1,24 @@
+# The image is the sim, not the workshop.
+.git
+.gitignore
+__pycache__
+*.pyc
+.pytest_cache
+
+# 13 MB of sprites the server never opens: drawing happens in the admin
+# window, which runs on your own machine because it needs pygame.
+assets
+
+# Someone else's run. The farm's own runs/ is a volume.
+runs
+
+# Not in the image because they are not in the repository either: tests/
+# is gitignored. Named anyway, so a change to that decision does not
+# quietly start shipping them.
+tests
+docs
+deploy
+tools
+Dockerfile
+docker-compose.yml
+*.md

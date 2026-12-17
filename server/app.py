@@ -13,6 +13,7 @@ network tests then prove the socket layer on top of it.
 """
 
 import json
+import os
 import threading
 import time
 
@@ -42,13 +43,29 @@ class FarmServer(object):
         self.lock = threading.RLock()
         self.running = False
         self._saved_tick = 0
+        self.caught_up = None
+        self._stopping = False
 
         state = persistence.saved_state(self.terms["state_file"]) if resume else None
         if state:
             self.seed = state["seed"]
             self.log_path = state["log_path"]
-            self.agent, self.admin, self.world = persistence.resume(self.cfg, state)
-            self.clockwork.set(state.get("paused"), state.get("seconds_per_tick"),
+            (self.agent, self.admin, self.world,
+             self.caught_up) = persistence.resume(self.cfg, state)
+            # A farm that catches up comes back running. pause_on_stop
+            # paused it so a clean stop lost no ticks; with catch-up the
+            # ticks are not lost, they are owed and have just been paid,
+            # and coming back to a frozen farm would only mean the next
+            # gap was not counted either.
+            # Two different pauses. The owner's, which survives a
+            # restart and stops the clock owing anything; and the one a
+            # clean stop applies, which only exists so a farm that does
+            # not catch up loses nothing while it is shut.
+            paused = bool(state.get("paused"))
+            if not self.terms.get("catch_up_on_resume"):
+                paused = paused or (state.get("stopped_cleanly")
+                                    and self.terms["pause_on_stop"])
+            self.clockwork.set(paused, state.get("seconds_per_tick"),
                                state.get("mode"))
             self._saved_tick = self.world.clock.tick
         else:
@@ -102,6 +119,18 @@ class FarmServer(object):
         out["seed"] = self.seed
         return out
 
+    def away(self):
+        """
+        What the last gap cost: an owner route, not an agent one.
+
+        /state is the agent's, and the agent is told the tick and the day
+        but never a real-world duration, because nothing else in the
+        engine gives it one. The gap is the owner's business.
+        """
+        with self.lock:
+            return {"caught_up": self.caught_up, "tick": self.world.clock.tick,
+                    "day": self.world.clock.day_of_run}
+
     # ------------------------------------------------------------- saving
 
     def save(self):
@@ -133,9 +162,16 @@ class FarmServer(object):
         """
         with self.lock:
             self.running = False
+            # Saved before the stop pauses it, so the file records whether
+            # the owner had paused the farm or merely closed it. The two
+            # look identical afterwards and mean opposite things: a farm
+            # closed for the night owes the time away, and a farm paused
+            # on purpose owes nothing, because pausing is how you say
+            # "nothing happens until I say so".
+            self._stopping = True
+            self.save()
             if self.terms["pause_on_stop"]:
                 self.clockwork.paused = True
-            self.save()
             if self.world.log is not None:
                 self.world.log.write("stopped", {"tick": self.world.clock.tick})
 
@@ -148,6 +184,13 @@ class FarmServer(object):
         The key decides who is asking before anything else happens, so an
         agent key reaching an admin route never gets as far as the world.
         """
+        # The one call that needs no key. It says whether the process is
+        # up and nothing whatever about the farm, because a container
+        # orchestrator has to be able to ask that before it has any
+        # credentials and an uptime check should never need one.
+        if method == "GET" and path == "/health":
+            return (200, {"ok": True})
+
         role = auth.who(self.cfg, key)
         allowed, message = auth.may(role, path)
         if not allowed:
@@ -248,10 +291,24 @@ def serve(seed=0, cfg=None, resume=True, host=None, port=None):
     """
     cfg = load_config() if cfg is None else cfg
     source = auth.resolve(cfg)
+    # The environment over the config, same rule as the keys, and for the
+    # same reason: a container cannot edit a config file but it can
+    # always set a variable. The default stays 127.0.0.1, so binding
+    # wider is a thing someone asked for and never a thing that happened.
+    host = host or os.environ.get("AGRIBENCH_HOST")
+    port = port or os.environ.get("AGRIBENCH_PORT")
     farm = FarmServer(seed=seed, cfg=cfg, resume=resume)
-    serving = Serving(farm, host=host, port=port).start()
+    serving = Serving(farm, host=host, port=int(port) if port else None).start()
     print("AgriBench server on %s, seed %s, %s clock"
           % (serving.url(), farm.seed, farm.clockwork.mode))
+    gap = farm.caught_up
+    if gap and gap["ticks"]:
+        print("away %.0f minutes: caught up %d tick(s), now day %d"
+              % (gap["away_seconds"] / 60.0, gap["ticks"],
+                 farm.world.clock.day_of_run))
+        if gap["dropped"]:
+            print("  %d tick(s) over the ceiling were not run "
+                  "(server.max_catch_up_ticks)" % gap["dropped"])
     print("agent key %r (%s), admin key %r (%s)"
           % (farm.terms["agent_key"], source["agent_key"],
              farm.terms["admin_key"], source["admin_key"]))

@@ -100,6 +100,15 @@ class World(object):
         Walks day boundaries one at a time so the start of day, end of day
         and end of month work always happens in the right order, however
         large the step.
+
+        A step is a day-chunk, not a tick. One jump of many days is
+        therefore not identical to the same days taken a tick at a time:
+        the ovens and the vehicle run once per chunk, and an action
+        performed inside a chunk is stamped with the tick the chunk
+        began on. Catching up after a gap uses this same path, so a day
+        caught up is a day as the replay plays it, which is the point --
+        it is the server's own tick loop, running at a finer grain, that
+        is the odd one out. See DECISIONS.md, entry 63.
         """
         if ticks < 0:
             raise ValueError("cannot advance by a negative number of ticks")

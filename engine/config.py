@@ -444,6 +444,14 @@ DEFAULTS = {
         "admin_key": "admin-key",
         "clock_mode": "real",           # "real" follows the wall clock, "virtual" waits for /advance
         "pause_on_stop": True,          # a stopped server does not lose ticks
+        # Time away counts. The save file notes the real time it was
+        # written, and the next start advances the ticks the gap was
+        # worth, so closing the sim for five hours is the same as having
+        # left it running. The farm you come back to has moved on.
+        "catch_up_on_resume": True,
+        # A ceiling on one catch-up, in ticks. 0 means no ceiling.
+        # 9600 ticks is 40 game days, about 20 real hours.
+        "max_catch_up_ticks": 9600,
         "state_file": "runs/server_state.json",
         "autosave_every_ticks": 240,    # one game day
         "tick_batch_limit": 2400,       # most ticks one real time step may add

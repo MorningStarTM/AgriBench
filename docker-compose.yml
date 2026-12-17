@@ -1,0 +1,84 @@
+# Three containers from one image: the farm, and a bridge for each key.
+#
+#   sh deploy/keys.sh                              # writes .env for you
+#   docker compose up -d --build
+#   docker compose logs -f farm
+#
+# Everything publishes to 127.0.0.1 only. Nothing here is reachable from
+# another machine, which is deliberate: the bridges hold the farm's keys
+# and do not check who is calling, so anything that reaches one is
+# playing your farm.
+
+services:
+
+  # The world. Owns the clock, the save file and the three journals.
+  # There is exactly one of these and there can only ever be one: a
+  # second would be a second universe.
+  farm:
+    build: .
+    image: agribench
+    container_name: agribench-farm
+    command: ["python", "run.py", "server", "7"]
+    environment:
+      # 0.0.0.0 inside the container, because a container's localhost is
+      # its own and the bridges are not in it. The host only ever sees
+      # 127.0.0.1 through the published port below.
+      AGRIBENCH_HOST: 0.0.0.0
+      AGRIBENCH_AGENT_KEY: ${AGRIBENCH_AGENT_KEY:?run sh deploy/keys.sh first}
+      AGRIBENCH_ADMIN_KEY: ${AGRIBENCH_ADMIN_KEY:?run sh deploy/keys.sh first}
+    ports:
+      # Published so the admin window can reach it from your own machine:
+      #   python run.py admin http://127.0.0.1:8731
+      # The window needs pygame, which is why it is not in the image.
+      - "127.0.0.1:8731:8731"
+    volumes:
+      # The world is rebuilt by replaying the log, so losing this volume
+      # loses the farm even though the save file is tiny. It is the one
+      # thing here worth backing up.
+      - agribench-runs:/app/runs
+    restart: unless-stopped
+
+  # The agent's door. 27 actions and the reads, on the agent key.
+  mcp:
+    build: .
+    image: agribench
+    container_name: agribench-mcp
+    command: ["python", "mcp/bridge.py", "--http", "--host", "0.0.0.0"]
+    environment:
+      AGRIBENCH_URL: http://farm:8731
+      AGRIBENCH_AGENT_KEY: ${AGRIBENCH_AGENT_KEY:?run sh deploy/keys.sh first}
+      MCP_PORT: "8900"
+      HEALTH_PORT: "8900"
+    ports:
+      - "127.0.0.1:8900:8900"
+    depends_on:
+      farm:
+        # Not just started: the bridge fetches its tool list from the
+        # farm at startup and exits if it cannot reach it. Waiting for
+        # healthy turns that from a crash loop into a clean boot.
+        condition: service_healthy
+    restart: unless-stopped
+
+  # The owner's door. What needs attention, how the run is going, the
+  # three journals, and the one call that answers a loan request. On the
+  # admin key, in its own process, because an agent that can read its own
+  # scoring is being scored on something else.
+  mcp-owner:
+    build: .
+    image: agribench
+    container_name: agribench-mcp-owner
+    command: ["python", "mcp/bridge.py", "--http", "--host", "0.0.0.0", "--owner"]
+    environment:
+      AGRIBENCH_URL: http://farm:8731
+      AGRIBENCH_ADMIN_KEY: ${AGRIBENCH_ADMIN_KEY:?run sh deploy/keys.sh first}
+      MCP_PORT: "8901"
+      HEALTH_PORT: "8901"
+    ports:
+      - "127.0.0.1:8901:8901"
+    depends_on:
+      farm:
+        condition: service_healthy
+    restart: unless-stopped
+
+volumes:
+  agribench-runs:
